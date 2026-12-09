@@ -1,3 +1,9 @@
+# Third-party licenses
+
+## mp4-muxer 5.1.5
+
+https://github.com/Vanilagy/mp4-muxer
+
 MIT License
 
 Copyright (c) 2023 Vanilagy
