@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Samara Clip Maker</title>
+<meta name="claude:search" content="Samara Clip Maker turns the frames from one fall of a samara-shaped drop camera into a short flicker film, in the manner of Stan Brakhage's hand-painted films. Pick photos or a video from your phone, watch the frames land one by one, then tune fades, holds, crop, tumble, palette and long-exposure beats and save a 5 to 10 second clip. A light paper page with a dark film stage; a phone-first video collage tool, flicker editor, step-printing toy.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+:root{
+  /* paper page, the clip is the only dark object; Archivo narrow for the wordmark and dials, Archivo normal for text */
+  --paper:#eceeea;--paper2:#e2e5e0;--ink:#17201b;--mute:#66706a;--line:#c9cfc8;--ultra:#2a3fcf;--seed:#8a5a2b;--film:#0a0c11;--bad:#b3261e;
+  --fd:"Archivo","Arial Narrow",Arial,sans-serif;--fb:"Archivo","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.4 var(--fb);font-variant-numeric:tabular-nums;overscroll-behavior-y:contain}
+button,input,output{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--ultra);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{min-height:100%;display:flex;flex-direction:column;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line)}
+.wordmark{font-family:var(--fd);font-stretch:62%;font-weight:800;font-size:26px;letter-spacing:.01em;line-height:1}
+.wordmark i{display:inline-block;width:14px;height:20px;margin-left:6px;vertical-align:-3px;background:var(--seed);border-radius:70% 30% 60% 40%/60% 40% 60% 40%;transform:rotate(18deg)}
+.status{flex:1;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{flex:1;display:grid;gap:16px;padding:12px 16px 0}
+.wrap>*{min-width:0}
+@media (min-width:900px){.wrap{grid-template-columns:minmax(0,1.3fr) minmax(300px,.8fr);align-items:start;padding:20px 24px 0;max-width:1180px;width:100%;margin:0 auto}.left{position:sticky;top:12px}}
+</style>
+<div class="app">
+<claude-header class="top">
+  <div class="wordmark">samara<i aria-hidden="true"></i></div>
+  <div class="status" id="status">No drop yet</div>
+</claude-header>
+
+<div class="wrap">
+<div class="left">
+
+<style>
+.stage{position:relative;background:var(--paper2);border:1px solid var(--line);overflow:hidden;--ar:4/3;--arn:1.3333;aspect-ratio:var(--ar);width:min(100%,calc(72vh * var(--arn)));margin:0 auto}
+.stage.film{background:var(--film);border-color:var(--film)}
+.stage canvas{display:block;width:100%;height:100%;object-fit:contain}
+.stage .tap{position:absolute;inset:0;width:100%;height:100%}
+.stage .paused{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(236,238,234,.9);display:none;align-items:center;justify-content:center;pointer-events:none}
+.stage.off .paused{display:flex}
+.stage .paused::after{content:"";margin-left:5px;border-left:18px solid var(--ink);border-top:11px solid transparent;border-bottom:11px solid transparent}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;pointer-events:none}
+.empty h1{margin:0;font-family:var(--fd);font-stretch:68%;font-weight:700;font-size:34px;line-height:1;text-wrap:balance}
+.empty p{margin:8px 0 0;max-width:34ch;color:var(--mute);font-size:15px}
+.film .empty{display:none}
+.under{display:flex;align-items:center;gap:12px;padding:8px 2px 0}
+.under input[type=range]{flex:1}
+.readout{color:var(--mute);font-size:13px;min-width:11ch;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line)}
+input[type=range]::-moz-range-track{height:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10.5px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+.result{display:none;margin-top:12px;border:1px solid var(--line);padding:10px 12px;gap:10px;align-items:center}
+.result.show{display:flex}
+.result video{width:96px;aspect-ratio:4/3;background:var(--film);object-fit:contain}
+.result p{margin:0;font-size:14px;flex:1}
+.result button{color:var(--ultra);font-weight:600;padding:8px 2px}
+</style>
+<div class="stage" id="stage">
+  <canvas id="view" width="640" height="480"></canvas>
+  <button class="tap" id="tap" aria-label="Play or pause"></button>
+  <div class="paused" aria-hidden="true"></div>
+  <div class="empty">
+    <h1>Drop in a drop.</h1>
+    <p>Pick the frames from one fall, or a video of it. The clip builds itself while they land.</p>
+  </div>
+</div>
+<div class="under">
+  <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Scrub through the clip">
+  <div class="readout" id="readout">0.0 s</div>
+</div>
+<div class="result" id="result">
+  <video id="resvid" playsinline muted loop></video>
+  <p id="restext">Encoded.</p>
+  <button type="button" id="resave">Save again</button>
+</div>
+
+<style>
+.striprow{display:flex;align-items:center;gap:8px;margin-top:12px}
+.strip{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;padding:8px 0;min-height:61px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.strip canvas{flex:0 0 auto;width:60px;height:45px;background:var(--paper2);border:1px solid var(--line)}
+.strip canvas.land{animation:land .7s cubic-bezier(.2,.8,.3,1) both}
+@keyframes land{from{opacity:0;transform:translateY(-46px) rotate(-150deg) scale(.6)}60%{opacity:1}to{opacity:1;transform:none}}
+.strip .hint{color:var(--mute);font-size:14px;align-self:center;padding:0 2px}
+.add{flex:0 0 auto;width:44px;height:45px;border:1px dashed var(--mute);color:var(--mute);font-size:24px;line-height:1;display:none}
+.add.show{display:block}
+</style>
+<div class="striprow">
+  <div class="strip" id="strip"><span class="hint">Frames land here.</span></div>
+  <button type="button" class="add" id="add" aria-label="Add more frames to this drop">+</button>
+</div>
+
+</div>
+<div class="right">
+
+<style>
+.chips{display:flex;min-width:0;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:9px 14px;border:1px solid var(--ink);border-radius:999px;font-family:var(--fd);font-stretch:80%;font-weight:600;font-size:15px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.dials{display:grid;gap:2px}
+.dial{display:grid;grid-template-columns:9.5ch 1fr 5ch;align-items:center;gap:10px;min-height:44px}
+.dial>span{font-family:var(--fd);font-stretch:80%;font-weight:600;font-size:15px}
+.dial output{text-align:right;color:var(--mute);font-size:14px}
+.row{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap}
+.row>span{font-family:var(--fd);font-stretch:80%;font-weight:600;font-size:15px;width:9.5ch;flex:0 0 auto}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:7px 11px;border:1px solid var(--line);border-radius:6px;font-size:14px;min-height:36px}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--paper2);font-weight:600}
+.swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--ink)}
+.sw.raw{background:conic-gradient(#d33,#dd3,#3c3,#3cc,#33d,#c3c,#d33)}
+.custom{position:relative;width:30px;height:30px;border-radius:50%;overflow:hidden;border:1px dashed var(--mute)}
+.custom input{position:absolute;inset:-8px;width:50px;height:50px;border:0;padding:0;background:none;cursor:pointer}
+.gentle{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.gentle input{width:22px;height:22px;accent-color:var(--ultra);margin:0}
+.remake{margin-top:6px;padding:10px 0;color:var(--ultra);font-weight:600;font-size:15px}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0;max-width:46ch}
+</style>
+<div class="chips" id="chips" role="group" aria-label="Presets">
+  <button type="button" class="chip" data-preset="stellar" aria-pressed="true">Stellar</button>
+  <button type="button" class="chip" data-preset="scatter" aria-pressed="false">Scatter</button>
+  <button type="button" class="chip" data-preset="leaflet" aria-pressed="false">Leaflet</button>
+  <button type="button" class="chip" data-preset="slow" aria-pressed="false">Slow fall</button>
+</div>
+
+<div class="dials">
+  <label class="dial"><span>Length</span><input type="range" id="len" min="5" max="10" step="0.5" value="8"><output id="len_o">8.0 s</output></label>
+  <label class="dial"><span>Fade</span><input type="range" id="fade" min="1" max="8" step="1" value="3"><output id="fade_o">3</output></label>
+  <label class="dial"><span>Hold</span><input type="range" id="hold" min="1" max="6" step="1" value="2"><output id="hold_o">2</output></label>
+  <label class="dial"><span>Stutter</span><input type="range" id="stutter" min="0" max="0.6" step="0.05" value="0.18"><output id="stutter_o">18%</output></label>
+  <label class="dial"><span>Zoom</span><input type="range" id="zoom" min="1" max="4" step="0.1" value="2.4"><output id="zoom_o">2.4×</output></label>
+  <label class="dial"><span>Tumble</span><input type="range" id="tumble" min="0" max="180" step="5" value="25"><output id="tumble_o">25°</output></label>
+  <label class="dial"><span>Wander</span><input type="range" id="wander" min="0" max="1" step="0.05" value="0.3"><output id="wander_o">30%</output></label>
+  <label class="dial"><span>Grain</span><input type="range" id="grain" min="0" max="0.6" step="0.05" value="0.25"><output id="grain_o">25%</output></label>
+</div>
+
+<div class="row"><span>Palette</span>
+  <div class="swatches" id="swatches" role="group" aria-label="Palette">
+    <button type="button" class="sw" data-pal="stellar" style="background:#2a3fcf" aria-label="Stellar blue" aria-pressed="true"></button>
+    <button type="button" class="sw" data-pal="ember" style="background:#c8451c" aria-label="Ember" aria-pressed="false"></button>
+    <button type="button" class="sw" data-pal="silver" style="background:#9aa3ad" aria-label="Silver" aria-pressed="false"></button>
+    <button type="button" class="sw" data-pal="moss" style="background:#2f7f45" aria-label="Moss" aria-pressed="false"></button>
+    <button type="button" class="sw" data-pal="violet" style="background:#6e35c4" aria-label="Violet" aria-pressed="false"></button>
+    <button type="button" class="sw raw" data-pal="raw" aria-label="Raw colour" aria-pressed="false"></button>
+    <label class="custom" title="Custom tint"><input type="color" id="tint" value="#2a3fcf" aria-label="Custom tint"></label>
+  </div>
+</div>
+
+<div class="row"><span>Order</span>
+  <div class="seg" id="order" role="group" aria-label="Frame order">
+    <button type="button" data-order="fall" aria-pressed="true">As it fell</button>
+    <button type="button" data-order="scatter" aria-pressed="false">Scattered</button>
+    <button type="button" data-order="dark" aria-pressed="false">Dark to light</button>
+    <button type="button" data-order="sharp" aria-pressed="false">Sharp to soft</button>
+    <button type="button" data-order="hue" aria-pressed="false">By colour</button>
+  </div>
+</div>
+
+<div class="row"><span>ICM beats</span>
+  <div class="seg" id="beats" role="group" aria-label="Long-exposure beats">
+    <button type="button" data-beats="0" aria-pressed="false">0</button>
+    <button type="button" data-beats="1" aria-pressed="false">1</button>
+    <button type="button" data-beats="2" aria-pressed="true">2</button>
+    <button type="button" data-beats="3" aria-pressed="false">3</button>
+    <button type="button" data-beats="4" aria-pressed="false">4</button>
+  </div>
+</div>
+
+<div class="row"><span>Shape</span>
+  <div class="seg" id="aspect" role="group" aria-label="Clip shape">
+    <button type="button" data-aspect="4:3" aria-pressed="true">4:3 film</button>
+    <button type="button" data-aspect="1:1" aria-pressed="false">Square</button>
+    <button type="button" data-aspect="9:16" aria-pressed="false">Tall</button>
+  </div>
+</div>
+
+<label class="gentle"><input type="checkbox" id="gentle"> Gentle mode (longer fades, less flash)</label>
+<button type="button" class="remake" id="remake">Reshuffle the chance parts</button>
+<p class="note">Clips flash several times a second. That can trigger seizures in people with photosensitive epilepsy, so warn before you show one and keep gentle mode on for an audience.</p>
+
+</div>
+</div>
+</div>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);z-index:5}
+.bar button{flex:1;min-height:52px;border-radius:8px;font-family:var(--fd);font-stretch:80%;font-weight:700;font-size:18px;position:relative;overflow:hidden}
+.pick{border:2px solid var(--ink)}
+.save{background:var(--ultra);color:#fff}
+.save:disabled{opacity:.5;cursor:default}
+.save .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.25)}
+.save span{position:relative}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:8px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;z-index:6}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.veil{position:fixed;inset:0;background:rgba(23,32,27,.55);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
+.veil.show{display:flex}
+.sheet{background:var(--paper);border-radius:12px;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-width:440px;width:100%}
+.sheet h2{margin:0 0 8px;font-family:var(--fd);font-stretch:68%;font-weight:700;font-size:26px;line-height:1.05}
+.sheet p{margin:0 0 16px;font-size:15px}
+.sheet .acts{display:flex;gap:10px}
+.sheet .acts button{flex:1;min-height:46px;border-radius:8px;font-weight:600}
+.sheet .ok{background:var(--ink);color:var(--paper)}
+.sheet .alt{border:2px solid var(--ink)}
+@media (min-width:600px){.veil{align-items:center}}
+</style>
+<div class="bar">
+  <button type="button" class="pick" id="pick">Pick frames</button>
+  <button type="button" class="save" id="save" disabled><div class="fill" id="fill"></div><span id="savetext">Save clip</span></button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="veilh">
+  <div class="sheet">
+    <h2 id="veilh">These clips flash.</h2>
+    <p>Fast flicker can trigger seizures in people with photosensitive epilepsy. Look away if it bothers you, and switch on gentle mode before showing a clip to a room.</p>
+    <div class="acts"><button type="button" class="alt" id="veil_gentle">Use gentle mode</button><button type="button" class="ok" id="veil_ok">Got it</button></div>
+  </div>
+</div>
+<input type="file" id="fileIn" accept="image/*,video/*" multiple hidden>
+<input type="file" id="dirIn" webkitdirectory multiple hidden>
+
+<script src="mp4-muxer.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const OUT = {'4:3':[960,720],'1:1':[720,720],'9:16':[720,1280]};
+const WORK = 480, FPS = 24, MAXF = 240;
+
+const PALETTES = {
+  raw:    {contrast:.15, desat:0,   tint:null,      amt:0,   darken:0,   dark:null,      vig:.2},
+  stellar:{contrast:.55, desat:.9,  tint:'#2a3fcf', amt:.9,  darken:.45, dark:'#1a2a9a', vig:.55},
+  ember:  {contrast:.5,  desat:.8,  tint:'#d4481c', amt:.85, darken:.35, dark:'#6a1d0a', vig:.5},
+  silver: {contrast:.6,  desat:1,   tint:'#aab2bd', amt:.6,  darken:.15, dark:'#30343a', vig:.45},
+  moss:   {contrast:.5,  desat:.85, tint:'#2f8f4a', amt:.85, darken:.4,  dark:'#123a1c', vig:.5},
+  violet: {contrast:.5,  desat:.85, tint:'#7a3bd1', amt:.85, darken:.4,  dark:'#2a0f55', vig:.5},
+};
+const PRESETS = {
+  stellar:{len:8, fade:3, hold:2, stutter:.18, zoom:2.4, tumble:25,  wander:.3, grain:.25, palette:'stellar', order:'fall',    beats:2},
+  scatter:{len:6, fade:1, hold:1, stutter:.1,  zoom:1.6, tumble:90,  wander:.9, grain:.15, palette:'raw',     order:'scatter', beats:0},
+  leaflet:{len:7, fade:1, hold:3, stutter:.3,  zoom:1.3, tumble:10,  wander:.4, grain:.2,  palette:'silver',  order:'sharp',   beats:1},
+  slow:   {len:10,fade:6, hold:4, stutter:0,   zoom:1.8, tumble:15,  wander:.2, grain:.3,  palette:'ember',   order:'dark',    beats:4},
+};
+const S = Object.assign({
+  frames:[], timeline:[], seqs:new Map(), aspect:'4:3', tint:'#2a3fcf', gentle:false, seed:1, drop:0,
+  t:0, playing:true, busy:false, exporting:false, lastBlob:null, lastName:'', lastKey:''
+}, PRESETS.stellar);
+
+// seeded randomness, so the preview and the export agree
+function rng32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr, r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ---------- intake ----------
+const work = document.createElement('canvas'), wctx = work.getContext('2d');
+const tiny = document.createElement('canvas'); tiny.width=32; tiny.height=24;
+const tctx = tiny.getContext('2d', {willReadFrequently:true});
+const strip = $('#strip');
+
+function isVideo(f){ return /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name) }
+function isMedia(f){ return isVideo(f) || /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name) }
+function byName(a,b){ return (a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name, undefined, {numeric:true}) }
+
+async function decodeImage(file){
+  try { return await createImageBitmap(file) } catch(e) {}
+  return new Promise((res,rej)=>{ const img=new Image(); const u=URL.createObjectURL(file);
+    img.onload=()=>{URL.revokeObjectURL(u);res(img)}; img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Could not read '+file.name))}; img.src=u; });
+}
+function hueOf(r,g,b){ const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; if(d<1) return 0;
+  let h = mx===r ? (g-b)/d % 6 : mx===g ? (b-r)/d+2 : (r-g)/d+4; h*=60; return h<0?h+360:h }
+
+async function addSource(src, sw, sh, name){
+  const sc=Math.min(1, WORK/Math.max(sw,sh)); const w=Math.max(2,Math.round(sw*sc)), h=Math.max(2,Math.round(sh*sc));
+  work.width=w; work.height=h; wctx.drawImage(src,0,0,w,h);
+  tctx.drawImage(work,0,0,32,24); const d=tctx.getImageData(0,0,32,24).data;
+  const L=new Float32Array(768); let lum=0,r=0,g=0,b=0;
+  for(let i=0;i<768;i++){ const R=d[i*4],G=d[i*4+1],B=d[i*4+2]; const y=.299*R+.587*G+.114*B; L[i]=y; lum+=y; r+=R; g+=G; b+=B }
+  let sharp=0; for(let y=0;y<24;y++) for(let x=0;x<32;x++){ const i=y*32+x; if(x<31) sharp+=Math.abs(L[i]-L[i+1]); if(y<23) sharp+=Math.abs(L[i]-L[i+32]) }
+  let bmp; try { bmp = await createImageBitmap(work) } catch(e) { bmp=document.createElement('canvas'); bmp.width=w; bmp.height=h; bmp.getContext('2d').drawImage(work,0,0) }
+  const fr={bmp,w,h,lum:lum/768,sharp,hue:hueOf(r/768,g/768,b/768),name,idx:S.frames.length};
+  S.frames.push(fr); addThumb(fr); return fr;
+}
+function addThumb(fr){
+  const hint=strip.querySelector('.hint'); if(hint) hint.remove();
+  const c=document.createElement('canvas'); c.width=60; c.height=45; c.className='land'; c.title=fr.name;
+  const x=c.getContext('2d'); const s=Math.max(60/fr.w,45/fr.h); x.drawImage(fr.bmp,(60-fr.w*s)/2,(45-fr.h*s)/2,fr.w*s,fr.h*s);
+  strip.appendChild(c); strip.scrollLeft=strip.scrollWidth;
+}
+function clearFrames(){ for(const f of S.frames) if(f.bmp.close) f.bmp.close(); S.frames=[]; S.timeline=[]; S.seqs.clear(); strip.innerHTML=''; S.t=0; S.lastBlob=null; $('#result').classList.remove('show') }
+
+async function ingestVideo(file, onFrame){
+  const url=URL.createObjectURL(file); const v=document.createElement('video');
+  v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.preload='auto'; v.src=url;
+  await new Promise((res,rej)=>{ v.onloadedmetadata=res; v.onerror=()=>rej(new Error('Could not open '+file.name)) });
+  const dur=Math.min(v.duration||0,20), step=1/12, n=Math.max(1,Math.floor(dur/step));
+  let i=0;
+  for(;i<n;i++){
+    const ok=await new Promise(res=>{ const to=setTimeout(()=>res(false),2500); v.onseeked=()=>{clearTimeout(to);res(true)}; v.currentTime=i*step });
+    if(!ok) break;
+    await addSource(v, v.videoWidth, v.videoHeight, file.name+' '+(i+1)); onFrame();
+  }
+  if(i<n){ // seeking stalled: play it through instead
+    await new Promise(async res=>{ let next=i*step; v.currentTime=next; try{ await v.play() }catch(e){ res(); return }
+      const tick=()=>{ if(v.ended||v.currentTime>=dur){ res(); return } if(v.currentTime>=next){ next+=step; addSource(v,v.videoWidth,v.videoHeight,file.name).then(onFrame) } requestAnimationFrame(tick) }; tick(); });
+    v.pause();
+  }
+  URL.revokeObjectURL(url);
+}
+
+async function ingest(fileList, append){
+  if(S.busy) return;
+  const files=[...fileList].filter(isMedia).sort(byName);
+  if(!files.length){ toast('No photos or videos in that pick.'); return }
+  if(!append) clearFrames();
+  S.busy=true; $('#stage').classList.add('film');
+  const imgs=files.filter(f=>!isVideo(f)), vids=files.filter(isVideo);
+  const every=Math.ceil(imgs.length/MAXF); const pick=every>1 ? imgs.filter((_,i)=>i%every===0) : imgs;
+  let n=0; const tick=()=>{ n++; setStatus(n+' of '+(pick.length)+' landed'); if(n%6===0) rebuild() };
+  for(const f of pick){ try{ const b=await decodeImage(f); await addSource(b, b.width||b.naturalWidth, b.height||b.naturalHeight, f.name); if(b.close) b.close() }catch(e){ console.warn(e) } tick() }
+  for(const f of vids){ setStatus('Reading '+f.name); try{ await ingestVideo(f, ()=>{ if(S.frames.length%6===0) rebuild() }) }catch(e){ toast(e.message) } }
+  S.busy=false;
+  if(!append) S.drop++;
+  if(!S.frames.length){ setStatus('Nothing could be read'); $('#stage').classList.remove('film'); return }
+  S.seed=S.drop; rebuild(); S.playing=true; $('#stage').classList.remove('off');
+  $('#add').classList.add('show'); $('#save').disabled=false;
+  setStatus('Drop '+S.drop+', '+S.frames.length+' frames');
+}
+
+// ---------- the edit ----------
+function seqFor(pass){
+  if(S.seqs.has(pass)) return S.seqs.get(pass);
+  const base=S.frames.map((_,i)=>i); let seq;
+  switch(S.order){
+    case 'scatter': seq=shuffle(base, rng32(S.seed*7919+pass*31+1)); break;
+    case 'dark':  seq=base.sort((a,b)=>S.frames[a].lum-S.frames[b].lum); break;
+    case 'sharp': seq=base.sort((a,b)=>S.frames[b].sharp-S.frames[a].sharp); break;
+    case 'hue':   seq=base.sort((a,b)=>S.frames[a].hue-S.frames[b].hue); break;
+    default: seq=base;
+  }
+  if(S.order!=='scatter' && S.order!=='fall' && pass%2===1) seq=seq.slice().reverse();
+  S.seqs.set(pass,seq); return seq;
+}
+function frameAt(pass,j){ const seq=seqFor(pass); const M=seq.length; return S.frames[seq[((j%M)+M)%M]] }
+
+function buildTimeline(){
+  const M=S.frames.length; if(!M) return [];
+  const N=Math.round(S.len*FPS), r=rng32(S.seed*104729+7), tl=[];
+  const fade = S.gentle ? Math.max(S.fade,3) : S.fade;
+  const holdBase = S.gentle ? Math.max(S.hold,3) : S.hold;
+  const beatLen=Math.round(FPS*.8), beats=new Set();
+  for(let b=1;b<=S.beats;b++) beats.add(Math.max(0, Math.round(N*b/(S.beats+1)) - (beatLen>>1)));
+  let k=0, i=0, pass=0, cx=.5, cy=.5, rot=0;
+  while(k<N){
+    if(beats.has(k)){
+      const c0=i; for(let b=0;b<beatLen&&k<N;b++,k++){ const u=b/beatLen; tl.push({pass,p:c0+u*3,w:10,z:1+.3*u,rot,cx,cy}) }
+      i+=3; if(i>=M){ i-=M; pass++ } continue;
+    }
+    const extra = r()<S.stutter ? 1+Math.floor(r()*4) : 0;
+    const hold=holdBase+extra;
+    cx=Math.min(.85,Math.max(.15, cx+(r()-.5)*S.wander*.5)); cy=Math.min(.85,Math.max(.15, cy+(r()-.5)*S.wander*.5));
+    if(S.order==='scatter' && S.wander>.5){ cx=.15+r()*.7; cy=.15+r()*.7 }
+    rot=(r()-.5)*S.tumble;
+    for(let f=0;f<hold&&k<N;f++,k++) tl.push({pass,p:i+f/hold,w:fade,z:1,rot,cx,cy});
+    i++; if(i>=M){ i=0; pass++ }
+  }
+  return tl;
+}
+
+// ---------- rendering ----------
+const noise=document.createElement('canvas'); noise.width=noise.height=256;
+(()=>{ const x=noise.getContext('2d'); const im=x.createImageData(256,256); const d=im.data; for(let i=0;i<d.length;i+=4){ const v=96+Math.random()*64|0; d[i]=d[i+1]=d[i+2]=v; d[i+3]=255 } x.putImageData(im,0,0) })();
+
+function drawCover(ctx,fr,W,H,zoom,rotDeg,cx,cy){
+  const th=rotDeg*Math.PI/180, c=Math.abs(Math.cos(th)), s=Math.abs(Math.sin(th));
+  const bw=W*c+H*s, bh=W*s+H*c; const sc=Math.max(bw/fr.w, bh/fr.h)*zoom;
+  const vw=bw/sc/fr.w, vh=bh/sc/fr.h; cx=Math.min(1-vw/2,Math.max(vw/2,cx)); cy=Math.min(1-vh/2,Math.max(vh/2,cy));
+  ctx.save(); ctx.translate(W/2,H/2); ctx.rotate(th); ctx.scale(sc,sc); ctx.translate(-cx*fr.w,-cy*fr.h); ctx.drawImage(fr.bmp,0,0); ctx.restore();
+}
+function palette(){ if(S.palette==='custom'){ return {contrast:.5,desat:.85,tint:S.tint,amt:.85,darken:.4,dark:S.tint,vig:.5} } return PALETTES[S.palette] }
+function grade(ctx,W,H,k){
+  const P=palette(); const contrast=S.gentle ? P.contrast*.5 : P.contrast;
+  if(contrast>0){ ctx.globalCompositeOperation='overlay'; ctx.globalAlpha=contrast; ctx.drawImage(ctx.canvas,0,0) }
+  if(P.desat>0){ ctx.globalCompositeOperation='saturation'; ctx.globalAlpha=P.desat; ctx.fillStyle='#808080'; ctx.fillRect(0,0,W,H) }
+  if(P.tint){ ctx.globalCompositeOperation='color'; ctx.globalAlpha=P.amt; ctx.fillStyle=P.tint; ctx.fillRect(0,0,W,H) }
+  if(P.darken>0){ ctx.globalCompositeOperation='multiply'; ctx.globalAlpha=P.darken; ctx.fillStyle=P.dark||P.tint; ctx.fillRect(0,0,W,H) }
+  if(P.vig>0){ ctx.globalCompositeOperation='multiply'; ctx.globalAlpha=P.vig; const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75); g.addColorStop(0,'#fff'); g.addColorStop(1,'#000'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H) }
+  if(S.grain>0){ ctx.globalCompositeOperation='overlay'; ctx.globalAlpha=S.grain; const ox=(k*97)%256, oy=(k*57)%256; ctx.save(); ctx.translate(-ox,-oy); ctx.fillStyle=ctx.createPattern(noise,'repeat'); ctx.fillRect(0,0,W+256,H+256); ctx.restore() }
+  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
+}
+function renderFrame(ctx,W,H,k){
+  const e=S.timeline[k]; if(!e) return;
+  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+  const items=[];
+  if(e.w<=1) items.push([Math.round(e.p),1]);
+  else { const half=e.w/2; for(let j=Math.floor(e.p-half);j<=Math.ceil(e.p+half);j++){ const wt=1-Math.abs(j-e.p)/half; if(wt>.01) items.push([j,wt]) } }
+  let acc=0; for(const [j,wt] of items){ acc+=wt; ctx.globalAlpha=wt/acc; drawCover(ctx,frameAt(e.pass,j),W,H,S.zoom*e.z,e.rot,e.cx,e.cy) }
+  ctx.globalAlpha=1; grade(ctx,W,H,k);
+}
+
+// empty stage: a samara, drawn in ink
+const view=$('#view'), vctx=view.getContext('2d');
+function drawSamara(){
+  const W=view.width,H=view.height; vctx.setTransform(1,0,0,1,0,0); vctx.globalCompositeOperation='source-over'; vctx.globalAlpha=1;
+  vctx.fillStyle='#e2e5e0'; vctx.fillRect(0,0,W,H);
+  vctx.save(); vctx.translate(W*.36,H*.36); vctx.rotate(-.35); const u=Math.min(W,H)/480;
+  vctx.strokeStyle='#17201b'; vctx.lineWidth=2*u; vctx.lineJoin='round';
+  vctx.beginPath(); vctx.moveTo(0,0); vctx.bezierCurveTo(60*u,-70*u,220*u,-80*u,300*u,-20*u); vctx.bezierCurveTo(230*u,30*u,90*u,40*u,0,0); vctx.stroke();
+  vctx.fillStyle='#8a5a2b'; vctx.beginPath(); vctx.ellipse(-4*u,2*u,30*u,20*u,.3,0,Math.PI*2); vctx.fill();
+  vctx.lineWidth=1*u; vctx.globalAlpha=.55;
+  for(let i=0;i<7;i++){ const t=.15+i*.12; vctx.beginPath(); vctx.moveTo(20*u,-10*u); vctx.quadraticCurveTo(140*u*t+40*u,-70*u*t, 300*u*t, -20*u*t-10*u*(1-t)) ; vctx.stroke() }
+  vctx.restore();
+}
+
+// ---------- playback ----------
+let last=0, acc=0, drawnT=-1;
+function loop(ts){
+  const N=S.timeline.length;
+  if(N){ if(S.playing){ acc+=ts-last; const dt=1000/FPS; if(acc>dt*4) acc=dt; while(acc>=dt){ S.t=(S.t+1)%N; acc-=dt } }
+    if(drawnT!==S.t){ renderFrame(vctx,view.width,view.height,S.t); drawnT=S.t; $('#scrub').value=S.t; updateReadout() } }
+  last=ts; requestAnimationFrame(loop);
+}
+function updateReadout(){ const N=S.timeline.length; $('#readout').textContent = N ? (S.t/FPS).toFixed(1)+' / '+(N/FPS).toFixed(1)+' s' : '0.0 s' }
+function rebuild(){
+  S.seqs.clear(); S.timeline=buildTimeline(); S.lastBlob=null; drawnT=-1;
+  const N=S.timeline.length; $('#scrub').max=Math.max(0,N-1); if(S.t>=N) S.t=0; updateReadout();
+}
+function setAspect(a){
+  S.aspect=a; const [W,H]=OUT[a]; view.width=Math.round(W*2/3); view.height=Math.round(H*2/3);
+  $('#stage').style.setProperty('--ar', W+'/'+H); $('#stage').style.setProperty('--arn', (W/H).toFixed(4)); $('#resvid').style.aspectRatio=W+'/'+H; drawnT=-1; if(!S.frames.length) drawSamara();
+}
+
+// ---------- export ----------
+const CODECS=['avc1.42001f','avc1.4d001f','avc1.640028','avc1.42002a'];
+async function pickCodec(W,H){
+  if(!('VideoEncoder' in window) || !window.Mp4Muxer) return null;
+  for(const codec of CODECS){ try{ const r=await VideoEncoder.isConfigSupported({codec,width:W,height:H,bitrate:5e6,framerate:FPS}); if(r.supported) return codec }catch(e){} }
+  return null;
+}
+async function exportFast(c,ctx,W,H,N,codec,prog){
+  const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(), video:{codec:'avc',width:W,height:H,frameRate:FPS}, fastStart:'in-memory'});
+  let err=null; const enc=new VideoEncoder({output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta), error:e=>{err=e}});
+  enc.configure({codec,width:W,height:H,bitrate:5e6,framerate:FPS,avc:{format:'avc'}});
+  for(let k=0;k<N;k++){
+    if(err) throw err;
+    renderFrame(ctx,W,H,k);
+    const vf=new VideoFrame(c,{timestamp:Math.round(k*1e6/FPS),duration:Math.round(1e6/FPS)});
+    enc.encode(vf,{keyFrame:k%(FPS*2)===0}); vf.close();
+    while(enc.encodeQueueSize>4) await new Promise(r=>setTimeout(r,4));
+    if(k%4===0) prog(k/N);
+  }
+  await enc.flush(); enc.close(); if(err) throw err; muxer.finalize();
+  return new Blob([muxer.target.buffer],{type:'video/mp4'});
+}
+async function exportLive(c,ctx,W,H,N,prog){
+  if(!('MediaRecorder' in window) || !c.captureStream) throw new Error('This browser cannot encode video.');
+  const stream=c.captureStream(FPS);
+  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const rec=new MediaRecorder(stream, Object.assign({videoBitsPerSecond:5e6}, mime?{mimeType:mime}:{}));
+  const chunks=[]; rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data) };
+  const stopped=new Promise(res=>rec.onstop=res);
+  renderFrame(ctx,W,H,0); rec.start(250);
+  await new Promise(res=>{ const dt=1000/FPS, t0=performance.now(); let k=0;
+    const tick=()=>{ const want=Math.min(N-1,Math.floor((performance.now()-t0)/dt)); while(k<want){ k++; renderFrame(ctx,W,H,k) } prog(k/N); if(k<N-1) requestAnimationFrame(tick); else setTimeout(res,400) }; requestAnimationFrame(tick) });
+  rec.stop(); await stopped;
+  return new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});
+}
+async function exportClip(prog){
+  const [W,H]=OUT[S.aspect]; const c=document.createElement('canvas'); c.width=W; c.height=H; const ctx=c.getContext('2d');
+  const N=S.timeline.length; const codec=await pickCodec(W,H);
+  return codec ? exportFast(c,ctx,W,H,N,codec,prog) : exportLive(c,ctx,W,H,N,prog);
+}
+
+// saving: inside Claude through the downloads capability, elsewhere through the share sheet or a download
+const downloadsP = (window.claude && typeof claude.use==='function') ? claude.use('downloads').catch(()=>null) : Promise.resolve(null);
+async function deliver(blob,name){
+  if(window.claude && typeof claude.use==='function'){
+    const d=await downloadsP;
+    if(!d){ toast('Saving is not available in this view. The clip plays below.'); return }
+    try{ await d.save({filename:name,data:blob}); toast('Saved '+name) }
+    catch(e){ if(e&&e.code==='declined') return; if(e&&e.code==='host_unavailable'){ toast('This app cannot save files. Open the page in a browser to save.'); return } toast('Could not save: '+(e&&e.message||e)) }
+    return;
+  }
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:'Samara clip'}); return }catch(e){ if(e.name==='AbortError') return } }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+function setProgress(p,label){
+  const b=$('#save'), f=$('#fill'), t=$('#savetext');
+  if(p==null){ b.disabled=!S.frames.length; f.style.width='0'; t.textContent='Save clip'; return }
+  b.disabled=true; f.style.width=(p*100).toFixed(0)+'%'; t.textContent=label+' '+(p*100).toFixed(0)+'%';
+}
+async function onSave(){
+  if(!S.timeline.length || S.exporting) return;
+  S.exporting=true; const wasPlaying=S.playing; S.playing=false;
+  try{
+    if(!S.lastBlob){ setProgress(0,'Encoding'); S.lastBlob=await exportClip(p=>setProgress(p,'Encoding'));
+      const ext=/mp4/.test(S.lastBlob.type)?'mp4':'webm'; S.lastName='samara-drop-'+String(S.drop).padStart(2,'0')+'.'+ext;
+      const v=$('#resvid'); v.src=URL.createObjectURL(S.lastBlob); v.play().catch(()=>{});
+      $('#restext').textContent=S.lastName+', '+(S.lastBlob.size/1048576).toFixed(1)+' MB'; $('#result').classList.add('show'); }
+    await deliver(S.lastBlob,S.lastName);
+  }catch(e){ console.error(e); toast('Export failed: '+(e&&e.message||e)) }
+  finally{ S.exporting=false; S.playing=wasPlaying; setProgress(null) }
+}
+
+// ---------- UI ----------
+let toastT; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3200) }
+function setStatus(m){ $('#status').textContent=m }
+const FMT={len:v=>v.toFixed(1)+' s', fade:v=>v, hold:v=>v, stutter:v=>Math.round(v*100)+'%', zoom:v=>v.toFixed(1)+'×', tumble:v=>v+'°', wander:v=>Math.round(v*100)+'%', grain:v=>Math.round(v*100)+'%'};
+function syncInputs(){
+  for(const id in FMT){ const el=$('#'+id); el.value=S[id]; $('#'+id+'_o').textContent=FMT[id](S[id]) }
+  $$('#swatches .sw').forEach(b=>b.setAttribute('aria-pressed', b.dataset.pal===S.palette));
+  $$('#order button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.order===S.order));
+  $$('#beats button').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.beats===S.beats));
+  $$('#aspect button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.aspect===S.aspect));
+  $('#gentle').checked=S.gentle;
+}
+for(const id in FMT){ $('#'+id).addEventListener('input', e=>{ S[id]=+e.target.value; $('#'+id+'_o').textContent=FMT[id](S[id]); $$('#chips .chip').forEach(b=>b.setAttribute('aria-pressed','false')); rebuild() }) }
+$('#chips').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(!b) return; Object.assign(S, PRESETS[b.dataset.preset]); $$('#chips .chip').forEach(x=>x.setAttribute('aria-pressed', x===b)); syncInputs(); rebuild() });
+$('#swatches').addEventListener('click', e=>{ const b=e.target.closest('.sw'); if(!b) return; S.palette=b.dataset.pal; syncInputs(); rebuild() });
+$('#tint').addEventListener('input', e=>{ S.tint=e.target.value; S.palette='custom'; syncInputs(); rebuild() });
+$('#order').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; S.order=b.dataset.order; syncInputs(); rebuild() });
+$('#beats').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; S.beats=+b.dataset.beats; syncInputs(); rebuild() });
+$('#aspect').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; setAspect(b.dataset.aspect); syncInputs(); rebuild() });
+$('#gentle').addEventListener('change', e=>{ S.gentle=e.target.checked; rebuild() });
+$('#remake').addEventListener('click', ()=>{ S.seed++; rebuild(); toast('Reshuffled') });
+$('#tap').addEventListener('click', ()=>{ if(!S.timeline.length) return; S.playing=!S.playing; $('#stage').classList.toggle('off',!S.playing) });
+$('#scrub').addEventListener('input', e=>{ S.playing=false; $('#stage').classList.add('off'); S.t=+e.target.value });
+$('#save').addEventListener('click', onSave);
+$('#resave').addEventListener('click', ()=>{ if(S.lastBlob) deliver(S.lastBlob,S.lastName) });
+
+const fileIn=$('#fileIn'), dirIn=$('#dirIn'); let appendNext=false;
+$('#pick').addEventListener('click', ()=>{ appendNext=false; fileIn.click() });
+$('#add').addEventListener('click', ()=>{ appendNext=true; fileIn.click() });
+fileIn.addEventListener('change', ()=>{ const fs=[...fileIn.files]; fileIn.value=''; ingest(fs, appendNext) });
+dirIn.addEventListener('change', ()=>{ const fs=[...dirIn.files]; dirIn.value=''; ingest(fs, false) });
+// long-press or right-click on Pick opens a folder picker where the browser has one
+$('#pick').addEventListener('contextmenu', e=>{ e.preventDefault(); if('webkitdirectory' in dirIn) dirIn.click() });
+document.addEventListener('dragover', e=>e.preventDefault());
+document.addEventListener('drop', e=>{ e.preventDefault(); if(e.dataTransfer&&e.dataTransfer.files.length) ingest(e.dataTransfer.files,false) });
+
+// flashing notice, once per browser
+const veil=$('#veil'); let warned=false; try{ warned=localStorage.getItem('samara-warned')==='1' }catch(e){}
+if(!warned) veil.classList.add('show');
+function closeVeil(){ veil.classList.remove('show'); try{ localStorage.setItem('samara-warned','1') }catch(e){} }
+$('#veil_ok').addEventListener('click', closeVeil);
+$('#veil_gentle').addEventListener('click', ()=>{ S.gentle=true; syncInputs(); rebuild(); closeVeil() });
+
+setAspect('4:3'); syncInputs(); drawSamara(); requestAnimationFrame(ts=>{ last=ts; loop(ts) });
+})();
+</script>
+</body>
+</html>
