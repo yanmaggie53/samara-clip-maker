@@ -2,7 +2,8 @@
 // video (1080 x 1920, steadied); height is metres above the floor; speed is m/s.
 // photos: {t: seconds into the fall, src: "photos/....jpg"}. No src draws an
 // empty frame where that photo will go; an empty list hides photos.
-window.SAMARA_DROP = {"name":"drop 01","fps":30,"vmax":6.0,"ramp":["#2347c5","#4a42d9","#6a39e7","#8e2fe9","#b222de","#d513c4","#f2278e","#ff4a5a","#ff774f","#ff9850","#ffba6f","#ffda98","#fff6d1"],"trail":{"src":"drops/drop01-trail.png","x":400,"y":560,"w":280,"h":940},"seeds":{"src":"drops/drop01-seed.png","cell":64,"cols":10},"floor":1445.0,"fields":["t","x","y","height_m","speed_m_s","seed_sprite","seed_x","seed_y"],"frames":[[0.0,538.3,628.8,5.527,3.753,0,537.0,628.8],
+// scene: the room, dimmed, drawn behind the path (leave it out for black).
+window.SAMARA_DROP = {"name":"drop 01","fps":30,"vmax":6.0,"ramp":["#2347c5","#4a42d9","#6a39e7","#8e2fe9","#b222de","#d513c4","#f2278e","#ff4a5a","#ff774f","#ff9850","#ffba6f","#ffda98","#fff6d1"],"trail":{"src":"drops/drop01-trail.png","x":400,"y":560,"w":280,"h":940},"seeds":{"src":"drops/drop01-seed.png","cell":64,"cols":10},"scene":{"src":"drops/drop01-scene.jpg","x":0,"y":300,"w":1080,"h":1500},"floor":1445.0,"fields":["t","x","y","height_m","speed_m_s","seed_sprite","seed_x","seed_y"],"frames":[[0.0,538.3,628.8,5.527,3.753,0,537.0,628.8],
 [0.0333,538.3,644.4,5.481,3.805,1,538.5,643.5],
 [0.0667,538.3,660.5,5.317,3.945,2,538.3,661.0],
 [0.1,538.3,678.2,5.201,3.969,3,536.0,677.2],

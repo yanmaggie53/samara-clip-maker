@@ -12,11 +12,12 @@ These run on a Mac with the Xcode command line tools (Swift, AVFoundation); Pyth
 4. Heights and speeds: `python3 tools/speeds.py out/drop_path.csv <release frame> <y_a> <px_per_m_a> <y_floor> <px_per_m_floor> > out/drop_frames.csv`
    The scale is pixels per metre at one height in the frame and at the floor, read off the tape marks. Drop 01 used `600 135 1432 155`.
 5. The colour scale, once: `python3 tools/ramp.py out`
-6. Draw the trail and the seed shapes:
-   `BEADS=0 BG=0 EDGE=0 EDGEDIFF=12 G1=0.9 G2=0.7 SPRITES=out/drop02-seed.png ./speedtrail drop.mov out/drop_blobs.csv out/drop_frames.csv out/lut.txt out/drop02-full`
+6. Draw the trail, the seed shapes and the room:
+   `BEADS=0 BG=0 EDGE=0 EDGEDIFF=12 G1=0.9 G2=0.7 SPRITES=out/drop02-seed.png SCENE=drops/drop02-scene.jpg SCENEBOX=0,300,1080,1500 ./speedtrail drop.mov out/drop_blobs.csv out/drop_frames.csv out/lut.txt out/drop02-full`
    then crop the trail to the fall: `sips -c 940 280 --cropOffset 560 400 out/drop02-full.png --out drops/drop02-trail.png` (height, width, then y and x of the top-left corner), and copy the seed atlas to `drops/drop02-seed.png`.
-7. The data file: `python3 tools/pagedata.py out/drop_frames.csv out/drop02-full.json out/ramp.json "drop 02" drops/drop02.js 400,560,280,940 <floor y>`
-   The crop box must match step 6. Add a last argument such as `0.2` for empty photo frames every 0.2 s.
+   The room comes from a frame after the landing, with the landed seed patched out using the first frame's view of the floor. `SCENEBOX` (x,y,w,h) keeps the part of the room a screen can show.
+7. The data file: `python3 tools/pagedata.py out/drop_frames.csv out/drop02-full.json out/ramp.json "drop 02" drops/drop02.js 400,560,280,940 <floor y> 0.2 0,300,1080,1500`
+   The crop box must match the trail crop in step 6, and the last box must match `SCENEBOX`. `0.2` puts an empty photo frame every 0.2 s; use `0` for none. Leave off the last box to fall on black.
 8. Point `index.html` at the new file: `<script src="drops/drop02.js"></script>`.
 
 Photos from the seed camera go in `drops/drop02.js` as `{"t": seconds into the fall, "src": "photos/drop02/0001.jpg"}`; the page shows each one beside the seed from its time until the next photo.

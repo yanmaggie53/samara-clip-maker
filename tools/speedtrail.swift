@@ -18,6 +18,8 @@ import UniformTypeIdentifiers
 //   G1, G2      strength of the tight and wide glow
 //   LW          width of the path line in pixels
 //   SPRITES     also write each frame's seed, white, into this atlas png
+//   SCENE       also write the scene alone (no trail) as a JPEG; SCENEBOX=x,y,w,h
+//               crops it and SCENEQ sets its quality (default 0.8)
 // The page uses: BEADS=0 BG=0 EDGE=0 EDGEDIFF=12 G1=0.9 G2=0.7 SPRITES=...
 let a = CommandLine.arguments
 let X0 = a.count > 6 ? Int(a[6])! : 440
@@ -74,6 +76,13 @@ struct Crop { var y0: Int; var h: Int; var px: [UInt8] }
 var ref = [UInt8](repeating: 0, count: UW * UH * 4)
 var crops: [Int: Crop] = [:]
 let want = Set(fallFrames)
+// The reference frame comes from after the landing, so the seed lies on the
+// floor in it. Keep the first fall frame's view of that floor to patch it out
+// of the scene.
+let cleanFrom = fallFrames.first!
+let cleanX0 = X0 - 40, cleanW = X1 - X0 + 80
+let cleanY0 = Int(pathY[fallFrames.last!]!) - 90, cleanH = 150
+var cleanLuma = [Float](repeating: -1, count: cleanW * cleanH)
 do {
     let r = try! AVAssetReader(asset: asset)
     let o = AVAssetReaderTrackOutput(track: track, outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
@@ -93,6 +102,15 @@ do {
             for Y in 0..<UH { for X in 0..<UW {
                 let s = (rh - 1 - X) * bpr + Y * 4, d = (Y * UW + X) * 4
                 ref[d] = base[s + 2]; ref[d + 1] = base[s + 1]; ref[d + 2] = base[s]; ref[d + 3] = 255
+            }}
+        }
+        if idx == cleanFrom {
+            let (sx, sy) = shiftOf(idx)
+            for yy in 0..<cleanH { for xx in 0..<cleanW {
+                let fx = cleanX0 + xx + sx, fy = cleanY0 + yy + sy
+                guard fx >= 0, fy >= 0, fx < UW, fy < UH else { continue }
+                let s = (rh - 1 - fx) * bpr + fy * 4
+                cleanLuma[yy * cleanW + xx] = (Float(base[s + 2]) * 299 + Float(base[s + 1]) * 587 + Float(base[s]) * 114) / 1000 / 255
             }}
         }
         if want.contains(idx) {
@@ -350,7 +368,8 @@ var out = [UInt8](repeating: 255, count: N * 4)
 let env = ProcessInfo.processInfo.environment
 let bgK = Float(env["BG"] ?? "0.26")!, edgeK = Float(env["EDGE"] ?? "0.22")!
 let g1K = Float(env["G1"] ?? "1.1")!, g2K = Float(env["G2"] ?? "0.9")!
-for Y in 0..<UH { for X in 0..<UW {
+// The scene at one pixel: the reference frame darkened and cooled, plus its edges.
+func sceneAt(_ X: Int, _ Y: Int) -> [Float] {
     let q = Y * UW + X
     let l = Lm[q]
     var e: Float = 0
@@ -360,7 +379,11 @@ for Y in 0..<UH { for X in 0..<UW {
         e = max(0, min(1, ((gx * gx + gy * gy).squareRoot() - 0.10) / 0.6))
     }
     let base = bgK * powf(l, 1.15)
-    let bgc: [Float] = [base * 0.90 + edgeK * e * 0.78, base * 0.96 + edgeK * e * 0.86, base * 1.10 + edgeK * e * 1.0]
+    return [base * 0.90 + edgeK * e * 0.78, base * 0.96 + edgeK * e * 0.86, base * 1.10 + edgeK * e * 1.0]
+}
+for Y in 0..<UH { for X in 0..<UW {
+    let q = Y * UW + X
+    let bgc = sceneAt(X, Y)
     // glow is added, then the light is compressed by its brightest channel so
     // a colour keeps its hue instead of washing to pink or white
     var em: [Float] = [0, 0, 0]
@@ -376,6 +399,48 @@ let ctx = CGContext(data: &out, width: UW, height: UH, bitsPerComponent: 8, byte
 let dest = CGImageDestinationCreateWithURL(URL(fileURLWithPath: a[5] + ".png") as CFURL, UTType.png.identifier as CFString, 1, nil)!
 CGImageDestinationAddImage(dest, ctx.makeImage()!, nil)
 CGImageDestinationFinalize(dest)
+// SCENE=<file.jpg>: the scene alone, with no trail, for a page that draws the
+// trail over it. SCENEBOX=x,y,w,h crops it; SCENEQ sets the JPEG quality.
+if let scenePath = env["SCENE"] {
+    // Patch the landed seed out: find where the reference differs from the
+    // first frame near the landing spot, and blend that floor in, feathered.
+    let lastF = fallFrames.last!
+    let (lcx, lcy) = cent[lastF] ?? (Double(X0 + X1) / 2, Double(pathY[lastF]!))
+    var pts: [(Double, Double)] = []
+    for yy in 0..<cleanH { for xx in 0..<cleanW {
+        let v = cleanLuma[yy * cleanW + xx], X = cleanX0 + xx, Y = cleanY0 + yy
+        guard v >= 0, X >= 0, Y >= 0, X < UW, Y < UH else { continue }
+        let dx = Double(X) - lcx, dy = Double(Y) - lcy
+        if abs(Lm[Y * UW + X] - v) > 0.05 && dx * dx + dy * dy < 90 * 90 { pts.append((Double(X), Double(Y))) }
+    }}
+    if !pts.isEmpty {
+        let mx = pts.map { $0.0 }.reduce(0, +) / Double(pts.count), my = pts.map { $0.1 }.reduce(0, +) / Double(pts.count)
+        let rmax = pts.map { (($0.0 - mx) * ($0.0 - mx) + ($0.1 - my) * ($0.1 - my)).squareRoot() }.max()!
+        for yy in 0..<cleanH { for xx in 0..<cleanW {
+            let v = cleanLuma[yy * cleanW + xx], X = cleanX0 + xx, Y = cleanY0 + yy
+            guard v >= 0, X >= 0, Y >= 0, X < UW, Y < UH else { continue }
+            let d = ((Double(X) - mx) * (Double(X) - mx) + (Double(Y) - my) * (Double(Y) - my)).squareRoot()
+            let w = Float(max(0, min(1, (rmax + 20 - d) / 14)))
+            Lm[Y * UW + X] = Lm[Y * UW + X] * (1 - w) + v * w
+        }}
+        print(String(format: "scene: patched the landed seed at %.0f,%.0f (r %.0f)", mx, my, rmax))
+    }
+    var sc = [UInt8](repeating: 255, count: N * 4)
+    for Y in 0..<UH { for X in 0..<UW {
+        let q = Y * UW + X, c3 = sceneAt(X, Y)
+        for c in 0..<3 { sc[q * 4 + c] = UInt8(max(0, min(255, c3[c] * 255 + 0.5))) }
+    }}
+    let sctx = CGContext(data: &sc, width: UW, height: UH, bitsPerComponent: 8, bytesPerRow: UW * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    var img = sctx.makeImage()!
+    if let box = env["SCENEBOX"] {
+        let b = box.split(separator: ",").map { Int($0)! }
+        img = img.cropping(to: CGRect(x: b[0], y: b[1], width: b[2], height: b[3]))!
+    }
+    let sd = CGImageDestinationCreateWithURL(URL(fileURLWithPath: scenePath) as CFURL, UTType.jpeg.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(sd, img, [kCGImageDestinationLossyCompressionQuality: Double(env["SCENEQ"] ?? "0.8")!] as CFDictionary)
+    CGImageDestinationFinalize(sd)
+    print("scene: \(img.width)x\(img.height) -> \(scenePath)")
+}
 var spriteOf: [Int: Int] = [:]
 if let spritePath = ProcessInfo.processInfo.environment["SPRITES"] {
     let C = 64, COLS = 10

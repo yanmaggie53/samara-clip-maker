@@ -4,49 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Samara</title>
-<meta name="description" content="One fall of a maple-seed camera. Scroll and the seed falls: its path draws itself in the color of its speed, with its speed and height above the floor beside it.">
+<meta name="description" content="One fall of a maple-seed camera. Scroll and the seed falls through the room: its path draws itself in the color of its speed, with its speed and height above the floor beside it, then a graph of its speed.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
-/* Everything is black, white and grey except the fall path and its color key. */
+/* Everything is black, white and grey except the fall's speed colors. */
 :root{--bg:#000;--ink:#f1f1ef;--mute:#8d8d89;--hair:rgba(255,255,255,.16);--f:"Archivo","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg)}
 body{color:var(--ink);font:15px/1.35 var(--f);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-/* The page is only scroll length; the fall stays put and scrolling moves time. */
-.length{height:700vh}
-.stage{position:fixed;inset:0;overflow:hidden}
+/* The fall: a tall section whose stage holds still while scrolling moves time. */
+.fall{position:relative;height:700vh}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
 canvas{position:absolute;left:0;top:0;display:block}
 .mark{position:absolute;left:calc(18px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));font-stretch:62%;font-weight:700;font-size:18px;letter-spacing:.01em}
+.mark,.read,.key{text-shadow:0 0 14px #000,0 0 4px #000}
 .read,.photo{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
 .read{white-space:nowrap}
 .read .v{font-stretch:66%;font-weight:600;font-size:42px;line-height:1;letter-spacing:-.01em}
 .read .u{font-size:13px;color:var(--mute);margin-left:4px}
 .read .h{margin-top:7px;font-size:13px;color:var(--mute)}
 .read .h b{font-weight:500;color:var(--ink)}
-.photo{aspect-ratio:4/3;border:1px solid var(--hair);overflow:hidden;display:grid;place-items:center}
+.photo{aspect-ratio:4/3;border:1px solid var(--hair);background:#000;overflow:hidden;display:grid;place-items:center}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .photo svg{width:22px;height:22px;stroke:var(--mute);opacity:.6}
 .key{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:11px;color:var(--mute);opacity:0;white-space:nowrap}
 .key .bar{position:relative;display:block;width:150px;height:3px;border-radius:2px}
 .key .tick{position:absolute;top:-5px;width:2px;height:13px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+/* After the fall: its speed as a plain line graph. */
+.after{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:56px calc(20px + env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.after figure{width:100%;max-width:640px}
+.after svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.after text{font-family:var(--f);font-size:11px;fill:var(--mute)}
+.after .grid{stroke:rgba(255,255,255,.1)}
+.after .axis{stroke:rgba(255,255,255,.34)}
+.after .line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.after .hover{opacity:0;pointer-events:none;transition:opacity .15s}
+.after .hover.on{opacity:1}
+.after .hover line{stroke:rgba(255,255,255,.4)}
+.after .hover circle{stroke:#000;stroke-width:2}
+.after .hover .num{font-size:13px;font-weight:600;fill:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:360px){.read .v{font-size:34px}.read .h{font-size:12px}}
 </style>
 </head>
 <body>
-<div class="length" aria-hidden="true"></div>
-<div class="stage">
-  <canvas id="fall" aria-hidden="true"></canvas>
-  <div class="mark">samara</div>
-  <div class="photo" id="photo"></div>
-  <div class="read" id="read" aria-hidden="true"><span class="v" id="speed">0.0</span><span class="u">m/s</span><div class="h"><b id="height">0.0</b> m above the floor</div></div>
-  <div class="key" id="key" aria-hidden="true"><span>0</span><i class="bar"><i class="tick" id="tick"></i></i><span id="kmax">6 m/s</span></div>
-  <p class="sr" id="summary"></p>
-</div>
+<section class="fall" id="fallsec">
+  <div class="stage" id="stage">
+    <canvas id="fall" aria-hidden="true"></canvas>
+    <div class="mark">samara</div>
+    <div class="photo" id="photo"></div>
+    <div class="read" id="read" aria-hidden="true"><span class="v" id="speed">0.0</span><span class="u">m/s</span><div class="h"><b id="height">0.0</b> m above the floor</div></div>
+    <div class="key" id="key" aria-hidden="true"><span>0</span><i class="bar"><i class="tick" id="tick"></i></i><span id="kmax">6 m/s</span></div>
+    <p class="sr" id="summary"></p>
+  </div>
+</section>
+<section class="after">
+  <figure>
+    <svg id="graph" role="img" aria-labelledby="graphsaid"></svg>
+    <figcaption class="sr" id="graphsaid"></figcaption>
+    <div class="sr"><table id="graphtable"></table></div>
+  </figure>
+</section>
 <script src="drops/drop01.js"></script>
 <script>
 (() => {
@@ -54,8 +76,10 @@ canvas{position:absolute;left:0;top:0;display:block}
   if (!D) return;
   const F = D.frames, N = F.length, T = F[N - 1][0];
   const [TT, X, Y, HM, V, SPR, SX, SY] = [0, 1, 2, 3, 4, 5, 6, 7];
-  const LEAD = 0.04, TAIL = 0.04; // bits of scroll before the fall starts and after it lands
+  const LEAD = 0.04, TAIL = 0.06; // bits of scroll before the fall starts and after it lands
+  const ROOM = 0.8;                // how bright the room behind the path is drawn
   const $ = id => document.getElementById(id);
+  const sec = $('fallsec'), stage = $('stage');
   const cv = $('fall'), ctx = cv.getContext('2d');
   const read = $('read'), photo = $('photo'), key = $('key'), mark = document.querySelector('.mark');
   const speedEl = $('speed'), heightEl = $('height'), tick = $('tick');
@@ -72,23 +96,26 @@ canvas{position:absolute;left:0;top:0;display:block}
   const said = `${D.name}, filmed from the side. The seed fell ${F[0][HM].toFixed(1)} m in ${T.toFixed(1)} s. ` +
     `Its top speed was ${F[top][V].toFixed(1)} m/s, ${F[top][HM].toFixed(1)} m above the floor. ` +
     `Over the last metre it fell at about ${steady.toFixed(1)} m/s.`;
-  $('summary').textContent = `The path of the fall, colored by speed. ${said}`;
+  $('summary').textContent = `The path of the fall, colored by speed, over the room it fell through. ${said}`;
 
-  const trail = new Image(), seeds = new Image();
-  trail.onload = seeds.onload = () => kick();
+  const trail = new Image(), seeds = new Image(), scene = new Image();
+  trail.onload = seeds.onload = () => { dirty = true; kick(); };
+  scene.onload = () => { paintRoom(); kick(); };
   trail.src = D.trail.src;
   seeds.src = D.seeds.src;
+  if (D.scene) scene.src = D.scene.src;
 
   // Fit the fall, release to floor, into the screen height; the path runs down the middle.
   const xMid = F.map(r => r[X]).sort((a, b) => a - b)[N >> 1];
-  let W = 0, H = 0, dpr = 1, s = 1, ox = 0, oy = 0, padTop = 0, padBottom = 0, gap = 0, photoW = 0;
+  let W = 0, H = 0, dpr = 1, s = 1, ox = 0, oy = 0, padTop = 0, padBottom = 0, gap = 0, photoW = 0, span = 1;
+  let readH = 64, dirty = true;
   // Fit to the small viewport height (browser bars showing), so the fall
   // doesn't rescale when a phone's address bar slides away mid-scroll.
   const probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
   document.body.appendChild(probe);
   function layout() {
-    W = innerWidth; H = innerHeight;
+    W = stage.clientWidth || innerWidth; H = stage.clientHeight || innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 3);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -97,14 +124,48 @@ canvas{position:absolute;left:0;top:0;display:block}
     const y0 = F[0][Y] - 40, y1 = D.floor;
     s = (fitH - padTop - padBottom) / (y1 - y0);
     oy = padTop - y0 * s;
-    ox = W / 2 - xMid * s;
     gap = 46 * s + 14; // clear of the widest part of the path
-    photoW = Math.max(84, Math.min(168, W / 2 - gap - 22));
+    // The path runs down the middle, unless the numbers on its right would be cut off.
+    const readW = read.offsetWidth || 130;
+    let cx = W / 2;
+    if (W - cx < gap + readW + 12) cx = Math.max(gap + 84 + 12, W - gap - readW - 12);
+    ox = cx - xMid * s;
+    photoW = Math.max(84, Math.min(168, cx - gap - 22));
     photo.style.width = photoW + 'px';
     readH = read.offsetHeight || 64;
+    span = Math.max(1, sec.offsetHeight - H);
+    paintRoom();
+    buildGraph();
   }
-  let readH = 64;
-  if (document.fonts) document.fonts.ready.then(() => { readH = read.offsetHeight || readH; kick(); });
+  if (document.fonts) document.fonts.ready.then(() => { layout(); kick(); });
+
+  // The room the seed fell through, dimmed: painted once per layout, under everything.
+  const room = document.createElement('canvas'), rx = room.getContext('2d');
+  function shade(x0, y0, x1, y1, a, b, w, h, from = '#000') {
+    const g = rx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, from); g.addColorStop(1, 'rgba(0,0,0,0)');
+    rx.fillStyle = g; rx.fillRect(a, b, w, h);
+  }
+  function paintRoom() {
+    room.width = cv.width; room.height = cv.height;
+    rx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rx.fillStyle = '#000'; rx.fillRect(0, 0, W, H);
+    if (D.scene && scene.naturalWidth) {
+      const x = D.scene.x * s + ox, y = D.scene.y * s + oy, w = D.scene.w * s, h = D.scene.h * s;
+      rx.globalAlpha = ROOM;
+      rx.drawImage(scene, x, y, w, h);
+      rx.globalAlpha = 1;
+      const f = Math.min(w, h) * 0.08; // soften the picture's own edges
+      shade(x, 0, x + f, 0, x, y, f, h);
+      shade(x + w, 0, x + w - f, 0, x + w - f, y, f, h);
+      shade(0, y, 0, y + f, x, y, w, f);
+      shade(0, y + h, 0, y + h - f, x, y + h - f, w, f);
+    }
+    // The bottom of the screen sinks into black, under the color key.
+    const b = H * 0.16;
+    shade(0, H, 0, H - b, 0, H - b, W, b, 'rgba(0,0,0,.9)');
+    dirty = true;
+  }
 
   // Where the seed is at time t: position, height and speed between frames, and the nearest frame's seed shape.
   let seg = 0;
@@ -135,14 +196,10 @@ canvas{position:absolute;left:0;top:0;display:block}
   function draw(t, p) {
     const st = at(t);
     const hx = st.x * s + ox, hy = st.y * s + oy;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, W, H);
-    const fy = Math.round(D.floor * s + oy) + 0.5;
-    ctx.strokeStyle = 'rgba(255,255,255,.16)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(W, fy); ctx.stroke();
+    ctx.drawImage(room, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // The path so far: the trail image, uncovered down to where the seed is now.
     ctx.globalCompositeOperation = 'lighter';
     if (trail.naturalWidth) {
@@ -185,13 +242,12 @@ canvas{position:absolute;left:0;top:0;display:block}
     mark.style.opacity = 1 - Math.min(1, p / (LEAD * 2));
   }
 
-  // Scroll sets the time; the drawing eases toward it so wheel steps don't jump.
+  // Scroll through the fall section sets the time; the drawing eases toward it so wheel steps don't jump.
   function goal() {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    const p = Math.min(1, Math.max(0, (scrollY - sec.offsetTop) / span));
     return { p, t: Math.min(1, Math.max(0, (p - LEAD) / (1 - LEAD - TAIL))) * T };
   }
-  let now = null, last = 0, raf = 0;
+  let now = null, last = 0, raf = 0, drawnT = -1, drawnP = -1;
   function frame(ms) {
     raf = 0;
     const g = goal();
@@ -199,10 +255,113 @@ canvas{position:absolute;left:0;top:0;display:block}
     else now += (g.t - now) * (1 - Math.exp(-Math.min(64, ms - last) / 70));
     last = ms;
     if (Math.abs(g.t - now) < 1e-4) now = g.t;
-    draw(now, g.p);
+    if (dirty || now !== drawnT || g.p !== drawnP) { draw(now, g.p); drawnT = now; drawnP = g.p; dirty = false; }
     if (now !== g.t) raf = requestAnimationFrame(frame);
   }
   function kick() { if (!raf) raf = requestAnimationFrame(ms => { last = ms - 16; frame(ms); }); }
+
+  // After the fall: speed against time, as a plain line graph. The line wears
+  // the same speed colors as the path; everything else is grey.
+  const NS = 'http://www.w3.org/2000/svg', svg = $('graph');
+  function make(name, attrs, parent) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  function colorAt(v) {
+    const r = D.ramp, u = Math.max(0, Math.min(1, v / D.vmax)) * (r.length - 1);
+    const i = Math.min(r.length - 2, Math.floor(u)), f = u - i, a = rgb(r[i]), b = rgb(r[i + 1]);
+    return `rgb(${a.map((x, k) => Math.round(x + (b[k] - x) * f)).join(',')})`;
+  }
+  let graphW = 0, graphLine = null, graphDrawn = reduce || !('IntersectionObserver' in window);
+  function buildGraph() {
+    const w = Math.round(svg.parentNode.clientWidth);
+    if (!w || w === graphW) return;
+    graphW = w;
+    const h = Math.round(Math.max(240, Math.min(360, w * 0.72)));
+    const m = { l: 32, r: 16, t: 30, b: 34 };
+    const pw = w - m.l - m.r, ph = h - m.t - m.b;
+    const tmax = Math.ceil(T * 10) / 10, vmax = D.vmax;
+    const xs = t => m.l + t / tmax * pw, ys = v => m.t + (1 - v / vmax) * ph;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.replaceChildren();
+    const grad = make('linearGradient', { id: 'speedcolor', gradientUnits: 'userSpaceOnUse', x1: 0, y1: ys(0), x2: 0, y2: ys(vmax) }, make('defs', {}, svg));
+    D.ramp.forEach((c, i) => make('stop', { offset: i / (D.ramp.length - 1), 'stop-color': c }, grad));
+    for (let v = 0; v <= vmax; v += 2) {
+      const y = Math.round(ys(v)) + 0.5;
+      make('line', { class: v ? 'grid' : 'axis', x1: m.l, x2: w - m.r, y1: y, y2: y }, svg);
+      make('text', { x: m.l - 10, y: y + 4, 'text-anchor': 'end' }, svg).textContent = v;
+    }
+    make('text', { x: m.l - 10, y: ys(vmax) - 14, 'text-anchor': 'end' }, svg).textContent = 'm/s';
+    for (let k = 0; k * 0.5 <= tmax + 1e-9; k++) {
+      const x = Math.round(xs(k * 0.5)) + 0.5;
+      make('line', { class: 'axis', x1: x, x2: x, y1: ys(0), y2: ys(0) + 5 }, svg);
+      make('text', { x, y: ys(0) + 19, 'text-anchor': 'middle' }, svg).textContent = k ? (k * 0.5).toFixed(1) : '0';
+    }
+    make('text', { x: w - m.r, y: ys(0) + 19, 'text-anchor': 'end' }, svg).textContent = 's';
+    const d = F.map((r, i) => `${i ? 'L' : 'M'}${xs(r[TT]).toFixed(1)} ${ys(r[V]).toFixed(1)}`).join('');
+    graphLine = make('path', { class: 'line', d, stroke: 'url(#speedcolor)' }, svg);
+    if (!graphDrawn) {
+      const L = graphLine.getTotalLength();
+      graphLine.style.strokeDasharray = L;
+      graphLine.style.strokeDashoffset = L;
+    }
+    // Point at the line to read it.
+    const hover = make('g', { class: 'hover' }, svg);
+    const hl = make('line', { y1: m.t, y2: ys(0) }, hover);
+    const hc = make('circle', { r: 4.5 }, hover);
+    const ht = make('text', { y: m.t - 12, 'text-anchor': 'middle' }, hover);
+    const hit = make('rect', { x: m.l, y: 0, width: pw, height: h, fill: 'transparent' }, svg);
+    const show = ev => {
+      const b = svg.getBoundingClientRect();
+      const t = Math.max(0, Math.min(T, ((ev.clientX - b.left) * w / b.width - m.l) / pw * tmax));
+      let i = 0;
+      while (i < N - 1 && F[i + 1][TT] <= t) i++;
+      if (i < N - 1 && t - F[i][TT] > F[i + 1][TT] - t) i++;
+      const r = F[i], x = xs(r[TT]), y = ys(r[V]);
+      hl.setAttribute('x1', x); hl.setAttribute('x2', x);
+      hc.setAttribute('cx', x); hc.setAttribute('cy', y); hc.setAttribute('fill', colorAt(r[V]));
+      ht.setAttribute('x', Math.max(m.l + 46, Math.min(w - m.r - 40, x)));
+      ht.replaceChildren();
+      make('tspan', { class: 'num' }, ht).textContent = r[V].toFixed(1);
+      make('tspan', { dx: 3 }, ht).textContent = `m/s at ${r[TT].toFixed(1)} s`;
+      hover.classList.add('on');
+    };
+    const hide = () => hover.classList.remove('on');
+    hit.addEventListener('pointermove', show);
+    hit.addEventListener('pointerdown', show);
+    hit.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') hide(); });
+    hit.addEventListener('pointercancel', hide);
+  }
+  // The line draws itself once, the first time the graph comes into view.
+  if (!graphDrawn) {
+    const io = new IntersectionObserver(es => {
+      if (!es.some(e => e.isIntersecting)) return;
+      io.disconnect();
+      graphDrawn = true;
+      if (graphLine) {
+        graphLine.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.33,.7,.25,1)';
+        graphLine.style.strokeDashoffset = 0;
+      }
+    }, { threshold: 0.4 });
+    io.observe(svg);
+  }
+  // ...and the same graph for screen readers: a sentence and a table.
+  let settle = top;
+  while (settle < N - 1 && F[settle][V] > steady + 0.15) settle++;
+  $('graphsaid').textContent = `Speed over time. The seed comes into view at ${F[0][V].toFixed(1)} m/s, ` +
+    `speeds up to ${F[top][V].toFixed(1)} m/s at ${F[top][TT].toFixed(1)} s, slows to about ${steady.toFixed(1)} m/s ` +
+    `by ${F[settle][TT].toFixed(1)} s, and stays near that until it lands at ${T.toFixed(1)} s.`;
+  const rows = [];
+  for (let t = 0; t <= T + 1e-6; t += 0.2) {
+    let i = 0;
+    while (i < N - 1 && Math.abs(F[i + 1][TT] - t) < Math.abs(F[i][TT] - t)) i++;
+    rows.push(`<tr><td>${F[i][TT].toFixed(1)}</td><td>${F[i][V].toFixed(1)}</td><td>${Math.max(0, F[i][HM]).toFixed(1)}</td></tr>`);
+  }
+  $('graphtable').innerHTML = '<caption>The fall every 0.2 s</caption><tr><th>Time (s)</th><th>Speed (m/s)</th><th>Height above the floor (m)</th></tr>' + rows.join('');
+
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', () => { layout(); kick(); });
   layout();
