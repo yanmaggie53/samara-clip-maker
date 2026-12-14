@@ -1,0 +1,22 @@
+# Turning a side-view video into a drop for the page
+
+These run on a Mac with the Xcode command line tools (Swift, AVFoundation); Python 3 with no extra packages. Film the drop from the side with the phone held still, the whole fall in frame, and something of known size in the shot (tape every metre on a wall works). Work in a scratch folder, not in the site.
+
+1. Build the two Swift tools once:
+   `swiftc -O -o track tools/track.swift` and `swiftc -O -o speedtrail tools/speedtrail.swift`
+2. Track the fall. The x band is a strip of the frame the seed falls through:
+   `./track drop.mov out/drop 28 1 440 640`
+   Open `out/drop_kymo.png`. The fall is a line running down and to the right; note the column (frame) and row where it starts and ends. Rows are quarter-scale pixels.
+3. Trace it: `python3 tools/viterbi.py out/drop_kymo.csv <f0> <r0> <f1> <r1> 8 > out/drop_path.csv`
+   (8 is the most rows it may move per frame; raise it for faster falls.)
+4. Heights and speeds: `python3 tools/speeds.py out/drop_path.csv <release frame> <y_a> <px_per_m_a> <y_floor> <px_per_m_floor> > out/drop_frames.csv`
+   The scale is pixels per metre at one height in the frame and at the floor, read off the tape marks. Drop 01 used `600 135 1432 155`.
+5. The colour scale, once: `python3 tools/ramp.py out`
+6. Draw the trail and the seed shapes:
+   `BEADS=0 BG=0 EDGE=0 EDGEDIFF=12 G1=0.9 G2=0.7 SPRITES=out/drop02-seed.png ./speedtrail drop.mov out/drop_blobs.csv out/drop_frames.csv out/lut.txt out/drop02-full`
+   then crop the trail to the fall: `sips -c 940 280 --cropOffset 560 400 out/drop02-full.png --out drops/drop02-trail.png` (height, width, then y and x of the top-left corner), and copy the seed atlas to `drops/drop02-seed.png`.
+7. The data file: `python3 tools/pagedata.py out/drop_frames.csv out/drop02-full.json out/ramp.json "drop 02" drops/drop02.js 400,560,280,940 <floor y>`
+   The crop box must match step 6. Add a last argument such as `0.2` for empty photo frames every 0.2 s.
+8. Point `index.html` at the new file: `<script src="drops/drop02.js"></script>`.
+
+Photos from the seed camera go in `drops/drop02.js` as `{"t": seconds into the fall, "src": "photos/drop02/0001.jpg"}`; the page shows each one beside the seed from its time until the next photo.

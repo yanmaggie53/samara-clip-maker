@@ -3,752 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Samara Clip Maker</title>
-<meta name="claude:search" content="Samara Clip Maker turns the frames from one fall of a samara-shaped drop camera into a short flicker film, in the manner of Stan Brakhage's hand-painted films. Pick photos or a video from your phone, watch the frames land one by one, choose frames to turn into ICM (intentional camera movement) photographs with vertical pulls, sweeps, arcs, twirls, zoom bursts or shake, then tune fades, holds, crop, tumble, palette and long-exposure beats and save a 5 to 10 second clip. A light paper page with a dark film stage; a phone-first video collage tool, flicker editor, step-printing toy.">
+<title>Samara</title>
+<meta name="description" content="One fall of a maple-seed camera. Scroll and the seed falls: its path draws itself in the color of its speed, with its speed and height above the floor beside it.">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
-:root{
-  /* paper page, the clip is the only dark object; Archivo narrow for the wordmark and dials, Archivo normal for text */
-  --paper:#eceeea;--paper2:#e2e5e0;--ink:#17201b;--mute:#66706a;--line:#c9cfc8;--ultra:#2a3fcf;--seed:#8a5a2b;--film:#0a0c11;--bad:#b3261e;
-  --fd:"Archivo","Arial Narrow",Arial,sans-serif;--fb:"Archivo","Helvetica Neue",Arial,sans-serif;
-  color-scheme:light;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.4 var(--fb);font-variant-numeric:tabular-nums;overscroll-behavior-y:contain}
-button,input,output{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;padding:0}
-:focus-visible{outline:2px solid var(--ultra);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Everything is black, white and grey except the fall path and its color key. */
+:root{--bg:#000;--ink:#f1f1ef;--mute:#8d8d89;--hair:rgba(255,255,255,.16);--f:"Archivo","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:15px/1.35 var(--f);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+/* The page is only scroll length; the fall stays put and scrolling moves time. */
+.length{height:700vh}
+.stage{position:fixed;inset:0;overflow:hidden}
+canvas{position:absolute;left:0;top:0;display:block}
+.mark{position:absolute;left:calc(18px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));font-stretch:62%;font-weight:700;font-size:18px;letter-spacing:.01em}
+.read,.photo{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
+.read{white-space:nowrap}
+.read .v{font-stretch:66%;font-weight:600;font-size:42px;line-height:1;letter-spacing:-.01em}
+.read .u{font-size:13px;color:var(--mute);margin-left:4px}
+.read .h{margin-top:7px;font-size:13px;color:var(--mute)}
+.read .h b{font-weight:500;color:var(--ink)}
+.photo{aspect-ratio:4/3;border:1px solid var(--hair);overflow:hidden;display:grid;place-items:center}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo svg{width:22px;height:22px;stroke:var(--mute);opacity:.6}
+.key{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:11px;color:var(--mute);opacity:0;white-space:nowrap}
+.key .bar{position:relative;display:block;width:150px;height:3px;border-radius:2px}
+.key .tick{position:absolute;top:-5px;width:2px;height:13px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:360px){.read .v{font-size:34px}.read .h{font-size:12px}}
 </style>
 </head>
 <body>
-
-<style>
-.app{min-height:100%;display:flex;flex-direction:column;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line)}
-.wordmark{font-family:var(--fd);font-stretch:62%;font-weight:800;font-size:26px;letter-spacing:.01em;line-height:1}
-.wordmark img{height:30px;width:auto;margin-left:4px;vertical-align:-7px}
-.status{flex:1;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wrap{flex:1;display:grid;gap:16px;padding:12px 16px 0}
-.wrap>*{min-width:0}
-@media (min-width:900px){.wrap{grid-template-columns:minmax(0,1.3fr) minmax(300px,.8fr);align-items:start;padding:20px 24px 0;max-width:1180px;width:100%;margin:0 auto}.left{position:sticky;top:12px}}
-</style>
-<div class="app">
-<claude-header class="top">
-  <div class="wordmark">samara<img src="samara-seed.png" alt="" width="640" height="499"></div>
-  <div class="status" id="status">No drop yet</div>
-</claude-header>
-
-<div class="wrap">
-<div class="left">
-
-<style>
-.stage{position:relative;background:var(--paper2);border:1px solid var(--line);overflow:hidden;--ar:4/3;--arn:1.3333;aspect-ratio:var(--ar);width:min(100%,calc(72vh * var(--arn)));margin:0 auto}
-.stage.film{background:var(--film);border-color:var(--film)}
-.stage canvas{display:block;width:100%;height:100%;object-fit:contain}
-.stage .tap{position:absolute;inset:0;width:100%;height:100%}
-.stage .paused{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(236,238,234,.9);display:none;align-items:center;justify-content:center;pointer-events:none}
-.stage.off .paused{display:flex}
-.stage .paused::after{content:"";margin-left:5px;border-left:18px solid var(--ink);border-top:11px solid transparent;border-bottom:11px solid transparent}
-.empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;pointer-events:none}
-.empty h1{margin:0;font-family:var(--fd);font-stretch:68%;font-weight:700;font-size:34px;line-height:1;text-wrap:balance}
-.empty p{margin:8px 0 0;max-width:34ch;color:var(--mute);font-size:15px}
-.empty .seed{position:absolute;top:9%;right:8%;width:min(44%,250px);height:auto;transform:rotate(-10deg)}
-.film .empty{display:none}
-.under{display:flex;align-items:center;gap:12px;padding:8px 2px 0}
-.under input[type=range]{flex:1}
-.readout{color:var(--mute);font-size:13px;min-width:11ch;text-align:right}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0}
-input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line)}
-input[type=range]::-moz-range-track{height:3px;background:var(--line)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10.5px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
-input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
-.result{display:none;margin-top:12px;border:1px solid var(--line);padding:10px 12px;gap:10px;align-items:center}
-.result.show{display:flex}
-.result video{width:96px;aspect-ratio:4/3;background:var(--film);object-fit:contain}
-.result p{margin:0;font-size:14px;flex:1}
-.result button{color:var(--ultra);font-weight:600;padding:8px 2px}
-</style>
-<div class="stage" id="stage">
-  <canvas id="view" width="640" height="480"></canvas>
-  <button class="tap" id="tap" aria-label="Play or pause"></button>
-  <div class="paused" aria-hidden="true"></div>
-  <div class="empty">
-    <img class="seed" src="samara-seed.png" alt="" width="640" height="499">
-    <h1>Drop in a drop.</h1>
-    <p>Pick the frames from one fall, or a video of it. The clip builds itself while they land.</p>
-  </div>
+<div class="length" aria-hidden="true"></div>
+<div class="stage">
+  <canvas id="fall" aria-hidden="true"></canvas>
+  <div class="mark">samara</div>
+  <div class="photo" id="photo"></div>
+  <div class="read" id="read" aria-hidden="true"><span class="v" id="speed">0.0</span><span class="u">m/s</span><div class="h"><b id="height">0.0</b> m above the floor</div></div>
+  <div class="key" id="key" aria-hidden="true"><span>0</span><i class="bar"><i class="tick" id="tick"></i></i><span id="kmax">6 m/s</span></div>
+  <p class="sr" id="summary"></p>
 </div>
-<div class="under">
-  <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Scrub through the clip">
-  <div class="readout" id="readout">0.0 s</div>
-</div>
-<div class="result" id="result">
-  <video id="resvid" playsinline muted loop></video>
-  <p id="restext">Encoded.</p>
-  <button type="button" id="resave">Save again</button>
-</div>
-
-<style>
-.striprow{display:flex;align-items:center;gap:8px;margin-top:12px}
-.strip{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;padding:8px 0;min-height:61px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.strip .th{flex:0 0 auto;position:relative;transition:opacity .2s}
-.strip canvas{display:block;width:60px;height:45px;background:var(--paper2);border:1px solid var(--line)}
-.strip .land{animation:land .7s cubic-bezier(.2,.8,.3,1) both}
-.strip.picking .th[aria-pressed=false]{opacity:.35}
-.strip.picking .th[aria-pressed=true] canvas{border-color:var(--ultra);box-shadow:inset 0 0 0 1px var(--ultra)}
-@keyframes land{from{opacity:0;transform:translateY(-46px) rotate(-150deg) scale(.6)}60%{opacity:1}to{opacity:1;transform:none}}
-.strip .hint{color:var(--mute);font-size:14px;align-self:center;padding:0 2px}
-.add{flex:0 0 auto;width:44px;height:45px;border:1px dashed var(--mute);color:var(--mute);font-size:24px;line-height:1;display:none}
-.add.show{display:block}
-</style>
-<div class="striprow">
-  <div class="strip" id="strip"><span class="hint">Frames land here.</span></div>
-  <button type="button" class="add" id="add" aria-label="Add more frames to this drop">+</button>
-</div>
-
-</div>
-<div class="right">
-
-<style>
-.chips{display:flex;min-width:0;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;padding:9px 14px;border:1px solid var(--ink);border-radius:999px;font-family:var(--fd);font-stretch:80%;font-weight:600;font-size:15px;min-height:40px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.dials{display:grid;gap:2px}
-.dial{display:grid;grid-template-columns:9.5ch 1fr 5ch;align-items:center;gap:10px;min-height:44px}
-.dial>span{font-family:var(--fd);font-stretch:80%;font-weight:600;font-size:15px}
-.dial output{text-align:right;color:var(--mute);font-size:14px}
-.row{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap}
-.row>span{font-family:var(--fd);font-stretch:80%;font-weight:600;font-size:15px;width:9.5ch;flex:0 0 auto}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{padding:7px 11px;border:1px solid var(--line);border-radius:6px;font-size:14px;min-height:36px}
-.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--paper2);font-weight:600}
-.swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--ink)}
-.sw.raw{background:conic-gradient(#d33,#dd3,#3c3,#3cc,#33d,#c3c,#d33)}
-.custom{position:relative;width:30px;height:30px;border-radius:50%;overflow:hidden;border:1px dashed var(--mute)}
-.custom input{position:absolute;inset:-8px;width:50px;height:50px;border:0;padding:0;background:none;cursor:pointer}
-.gentle{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
-.gentle input{width:22px;height:22px;accent-color:var(--ultra);margin:0}
-.remake{margin-top:6px;padding:10px 0;color:var(--ultra);font-weight:600;font-size:15px}
-.note{color:var(--mute);font-size:13px;margin:8px 0 0;max-width:46ch}
-.sect{margin:4px 0 2px;font-family:var(--fd);font-stretch:80%;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.icmdials{transition:opacity .2s}
-.icmdials.off{opacity:.4}
-.picknote{margin-top:2px}
-.picknote button{color:var(--ultra);font-weight:600;font-size:13px;padding:6px 0;margin-left:6px}
-.rule{border:0;border-top:1px solid var(--line);margin:14px 0 10px}
-</style>
-<h2 class="sect">Photographs</h2>
-<div class="row"><span>ICM</span>
-  <div class="seg" id="icm" role="group" aria-label="How the camera moves during each exposure">
-    <button type="button" data-icm="off" aria-pressed="false">Off</button>
-    <button type="button" data-icm="vertical" aria-pressed="false">Vertical</button>
-    <button type="button" data-icm="sweep" aria-pressed="false">Sweep</button>
-    <button type="button" data-icm="arc" aria-pressed="false">Arc</button>
-    <button type="button" data-icm="twirl" aria-pressed="false">Twirl</button>
-    <button type="button" data-icm="zoom" aria-pressed="false">Zoom</button>
-    <button type="button" data-icm="shake" aria-pressed="false">Shake</button>
-    <button type="button" data-icm="mixed" aria-pressed="true">Mixed</button>
-  </div>
-</div>
-<div class="dials icmdials" id="icmdials">
-  <label class="dial"><span>Picks</span><input type="range" id="picks" min="4" max="48" step="1" value="16"><output id="picks_o">16</output></label>
-  <label class="dial"><span>Travel</span><input type="range" id="travel" min="0.05" max="0.8" step="0.05" value="0.3"><output id="travel_o">30%</output></label>
-  <label class="dial"><span>Ghost</span><input type="range" id="ghost" min="0" max="0.6" step="0.05" value="0.2"><output id="ghost_o">20%</output></label>
-</div>
-<p class="note picknote"><span id="picktext"></span><button type="button" id="autopick" hidden>Auto-pick again</button></p>
-<hr class="rule">
-<h2 class="sect">Edit</h2>
-<div class="chips" id="chips" role="group" aria-label="Presets">
-  <button type="button" class="chip" data-preset="stellar" aria-pressed="true">Stellar</button>
-  <button type="button" class="chip" data-preset="scatter" aria-pressed="false">Scatter</button>
-  <button type="button" class="chip" data-preset="leaflet" aria-pressed="false">Leaflet</button>
-  <button type="button" class="chip" data-preset="slow" aria-pressed="false">Slow fall</button>
-</div>
-
-<div class="dials">
-  <label class="dial"><span>Length</span><input type="range" id="len" min="5" max="10" step="0.5" value="8"><output id="len_o">8.0 s</output></label>
-  <label class="dial"><span>Fade</span><input type="range" id="fade" min="1" max="8" step="1" value="3"><output id="fade_o">3</output></label>
-  <label class="dial"><span>Hold</span><input type="range" id="hold" min="1" max="6" step="1" value="2"><output id="hold_o">2</output></label>
-  <label class="dial"><span>Stutter</span><input type="range" id="stutter" min="0" max="0.6" step="0.05" value="0.18"><output id="stutter_o">18%</output></label>
-  <label class="dial"><span>Zoom</span><input type="range" id="zoom" min="1" max="4" step="0.1" value="2.4"><output id="zoom_o">2.4×</output></label>
-  <label class="dial"><span>Tumble</span><input type="range" id="tumble" min="0" max="180" step="5" value="25"><output id="tumble_o">25°</output></label>
-  <label class="dial"><span>Wander</span><input type="range" id="wander" min="0" max="1" step="0.05" value="0.3"><output id="wander_o">30%</output></label>
-  <label class="dial"><span>Grain</span><input type="range" id="grain" min="0" max="0.6" step="0.05" value="0.25"><output id="grain_o">25%</output></label>
-</div>
-
-<div class="row"><span>Palette</span>
-  <div class="swatches" id="swatches" role="group" aria-label="Palette">
-    <button type="button" class="sw" data-pal="stellar" style="background:#2a3fcf" aria-label="Stellar blue" aria-pressed="true"></button>
-    <button type="button" class="sw" data-pal="ember" style="background:#c8451c" aria-label="Ember" aria-pressed="false"></button>
-    <button type="button" class="sw" data-pal="silver" style="background:#9aa3ad" aria-label="Silver" aria-pressed="false"></button>
-    <button type="button" class="sw" data-pal="moss" style="background:#2f7f45" aria-label="Moss" aria-pressed="false"></button>
-    <button type="button" class="sw" data-pal="violet" style="background:#6e35c4" aria-label="Violet" aria-pressed="false"></button>
-    <button type="button" class="sw raw" data-pal="raw" aria-label="Raw colour" aria-pressed="false"></button>
-    <label class="custom" title="Custom tint"><input type="color" id="tint" value="#2a3fcf" aria-label="Custom tint"></label>
-  </div>
-</div>
-
-<div class="row"><span>Order</span>
-  <div class="seg" id="order" role="group" aria-label="Frame order">
-    <button type="button" data-order="fall" aria-pressed="true">As it fell</button>
-    <button type="button" data-order="scatter" aria-pressed="false">Scattered</button>
-    <button type="button" data-order="dark" aria-pressed="false">Dark to light</button>
-    <button type="button" data-order="sharp" aria-pressed="false">Sharp to soft</button>
-    <button type="button" data-order="hue" aria-pressed="false">By colour</button>
-  </div>
-</div>
-
-<div class="row"><span>ICM beats</span>
-  <div class="seg" id="beats" role="group" aria-label="Long-exposure beats">
-    <button type="button" data-beats="0" aria-pressed="false">0</button>
-    <button type="button" data-beats="1" aria-pressed="false">1</button>
-    <button type="button" data-beats="2" aria-pressed="true">2</button>
-    <button type="button" data-beats="3" aria-pressed="false">3</button>
-    <button type="button" data-beats="4" aria-pressed="false">4</button>
-  </div>
-</div>
-
-<div class="row"><span>Shape</span>
-  <div class="seg" id="aspect" role="group" aria-label="Clip shape">
-    <button type="button" data-aspect="4:3" aria-pressed="true">4:3 film</button>
-    <button type="button" data-aspect="1:1" aria-pressed="false">Square</button>
-    <button type="button" data-aspect="9:16" aria-pressed="false">Tall</button>
-  </div>
-</div>
-
-<label class="gentle"><input type="checkbox" id="gentle"> Gentle mode (longer fades, less flash)</label>
-<button type="button" class="remake" id="remake">Reshuffle the chance parts</button>
-<p class="note">Clips flash several times a second. That can trigger seizures in people with photosensitive epilepsy, so warn before you show one and keep gentle mode on for an audience.</p>
-
-</div>
-</div>
-</div>
-
-<style>
-.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);z-index:5}
-.bar button{flex:1;min-height:52px;border-radius:8px;font-family:var(--fd);font-stretch:80%;font-weight:700;font-size:18px;position:relative;overflow:hidden}
-.pick{border:2px solid var(--ink)}
-.save{background:var(--ultra);color:#fff}
-.save:disabled{opacity:.5;cursor:default}
-.save .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.25)}
-.save span{position:relative}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:8px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;z-index:6}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.veil{position:fixed;inset:0;background:rgba(23,32,27,.55);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
-.veil.show{display:flex}
-.sheet{background:var(--paper);border-radius:12px;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-width:440px;width:100%}
-.sheet h2{margin:0 0 8px;font-family:var(--fd);font-stretch:68%;font-weight:700;font-size:26px;line-height:1.05}
-.sheet p{margin:0 0 16px;font-size:15px}
-.sheet .acts{display:flex;gap:10px}
-.sheet .acts button{flex:1;min-height:46px;border-radius:8px;font-weight:600}
-.sheet .ok{background:var(--ink);color:var(--paper)}
-.sheet .alt{border:2px solid var(--ink)}
-@media (min-width:600px){.veil{align-items:center}}
-</style>
-<div class="bar">
-  <button type="button" class="pick" id="pick">Pick frames</button>
-  <button type="button" class="save" id="save" disabled><div class="fill" id="fill"></div><span id="savetext">Save clip</span></button>
-</div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="veilh">
-  <div class="sheet">
-    <h2 id="veilh">These clips flash.</h2>
-    <p>Fast flicker can trigger seizures in people with photosensitive epilepsy. Look away if it bothers you, and switch on gentle mode before showing a clip to a room.</p>
-    <div class="acts"><button type="button" class="alt" id="veil_gentle">Use gentle mode</button><button type="button" class="ok" id="veil_ok">Got it</button></div>
-  </div>
-</div>
-<input type="file" id="fileIn" accept="image/*,video/*" multiple hidden>
-<input type="file" id="dirIn" webkitdirectory multiple hidden>
-
-<script src="mp4-muxer.js"></script>
+<script src="drops/drop01.js"></script>
 <script>
 (() => {
-'use strict';
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-const OUT = {'4:3':[960,720],'1:1':[720,720],'9:16':[720,1280]};
-const WORK = 480, FPS = 24, MAXF = 240;
+  const D = window.SAMARA_DROP;
+  if (!D) return;
+  const F = D.frames, N = F.length, T = F[N - 1][0];
+  const [TT, X, Y, HM, V, SPR, SX, SY] = [0, 1, 2, 3, 4, 5, 6, 7];
+  const LEAD = 0.04, TAIL = 0.04; // bits of scroll before the fall starts and after it lands
+  const $ = id => document.getElementById(id);
+  const cv = $('fall'), ctx = cv.getContext('2d');
+  const read = $('read'), photo = $('photo'), key = $('key'), mark = document.querySelector('.mark');
+  const speedEl = $('speed'), heightEl = $('height'), tick = $('tick');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const PALETTES = {
-  raw:    {contrast:.15, desat:0,   tint:null,      amt:0,   darken:0,   dark:null,      vig:.2},
-  stellar:{contrast:.55, desat:.9,  tint:'#2a3fcf', amt:.9,  darken:.45, dark:'#1a2a9a', vig:.55},
-  ember:  {contrast:.5,  desat:.8,  tint:'#d4481c', amt:.85, darken:.35, dark:'#6a1d0a', vig:.5},
-  silver: {contrast:.6,  desat:1,   tint:'#aab2bd', amt:.6,  darken:.15, dark:'#30343a', vig:.45},
-  moss:   {contrast:.5,  desat:.85, tint:'#2f8f4a', amt:.85, darken:.4,  dark:'#123a1c', vig:.5},
-  violet: {contrast:.5,  desat:.85, tint:'#7a3bd1', amt:.85, darken:.4,  dark:'#2a0f55', vig:.5},
-};
-const PRESETS = {
-  stellar:{len:8, fade:3, hold:2, stutter:.18, zoom:2.4, tumble:25,  wander:.3, grain:.25, palette:'stellar', order:'fall',    beats:2},
-  scatter:{len:6, fade:1, hold:1, stutter:.1,  zoom:1.6, tumble:90,  wander:.9, grain:.15, palette:'raw',     order:'scatter', beats:0},
-  leaflet:{len:7, fade:1, hold:3, stutter:.3,  zoom:1.3, tumble:10,  wander:.4, grain:.2,  palette:'silver',  order:'sharp',   beats:1},
-  slow:   {len:10,fade:6, hold:4, stutter:0,   zoom:1.8, tumble:15,  wander:.2, grain:.3,  palette:'ember',   order:'dark',    beats:4},
-};
-const S = Object.assign({
-  frames:[], pool:[], timeline:[], seqs:new Map(), aspect:'4:3', tint:'#2a3fcf', gentle:false, seed:1, drop:0,
-  icm:'mixed', picks:16, travel:.3, ghost:.2, manual:null,
-  t:0, playing:true, busy:false, exporting:false, lastBlob:null, lastName:'', lastKey:''
-}, PRESETS.stellar);
+  key.querySelector('.bar').style.background = `linear-gradient(90deg,${D.ramp.join(',')})`;
+  $('kmax').textContent = `${D.vmax} m/s`;
 
-// seeded randomness, so the preview and the export agree
-function rng32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function shuffle(arr, r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  // A plain-language version of the fall for screen readers.
+  let top = 0;
+  for (let i = 1; i < N; i++) if (F[i][V] > F[top][V]) top = i;
+  const lastMetre = F.filter(r => r[HM] <= 1 && r[HM] >= 0).map(r => r[V]).sort((a, b) => a - b);
+  const steady = lastMetre.length ? lastMetre[lastMetre.length >> 1] : F[N - 1][V];
+  const said = `${D.name}, filmed from the side. The seed fell ${F[0][HM].toFixed(1)} m in ${T.toFixed(1)} s. ` +
+    `Its top speed was ${F[top][V].toFixed(1)} m/s, ${F[top][HM].toFixed(1)} m above the floor. ` +
+    `Over the last metre it fell at about ${steady.toFixed(1)} m/s.`;
+  $('summary').textContent = `The path of the fall, colored by speed. ${said}`;
 
-// ---------- intake ----------
-const work = document.createElement('canvas'), wctx = work.getContext('2d');
-const tiny = document.createElement('canvas'); tiny.width=32; tiny.height=24;
-const tctx = tiny.getContext('2d', {willReadFrequently:true});
-const strip = $('#strip');
+  const trail = new Image(), seeds = new Image();
+  trail.onload = seeds.onload = () => kick();
+  trail.src = D.trail.src;
+  seeds.src = D.seeds.src;
 
-function isVideo(f){ return /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name) }
-function isMedia(f){ return isVideo(f) || /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name) }
-function byName(a,b){ return (a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name, undefined, {numeric:true}) }
-
-async function decodeImage(file){
-  try { return await createImageBitmap(file) } catch(e) {}
-  return new Promise((res,rej)=>{ const img=new Image(); const u=URL.createObjectURL(file);
-    img.onload=()=>{URL.revokeObjectURL(u);res(img)}; img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Could not read '+file.name))}; img.src=u; });
-}
-function hueOf(r,g,b){ const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; if(d<1) return 0;
-  let h = mx===r ? (g-b)/d % 6 : mx===g ? (b-r)/d+2 : (r-g)/d+4; h*=60; return h<0?h+360:h }
-
-async function addSource(src, sw, sh, name){
-  const sc=Math.min(1, WORK/Math.max(sw,sh)); const w=Math.max(2,Math.round(sw*sc)), h=Math.max(2,Math.round(sh*sc));
-  work.width=w; work.height=h; wctx.drawImage(src,0,0,w,h);
-  tctx.drawImage(work,0,0,32,24); const d=tctx.getImageData(0,0,32,24).data;
-  const L=new Float32Array(768); let lum=0,r=0,g=0,b=0;
-  for(let i=0;i<768;i++){ const R=d[i*4],G=d[i*4+1],B=d[i*4+2]; const y=.299*R+.587*G+.114*B; L[i]=y; lum+=y; r+=R; g+=G; b+=B }
-  let sharp=0; for(let y=0;y<24;y++) for(let x=0;x<32;x++){ const i=y*32+x; if(x<31) sharp+=Math.abs(L[i]-L[i+1]); if(y<23) sharp+=Math.abs(L[i]-L[i+32]) }
-  let bmp; try { bmp = await createImageBitmap(work) } catch(e) { bmp=document.createElement('canvas'); bmp.width=w; bmp.height=h; bmp.getContext('2d').drawImage(work,0,0) }
-  const fr={bmp,w,h,lum:lum/768,sharp,hue:hueOf(r/768,g/768,b/768),name,idx:S.frames.length};
-  S.frames.push(fr); addThumb(fr); return fr;
-}
-function addThumb(fr){
-  const hint=strip.querySelector('.hint'); if(hint) hint.remove();
-  const b=document.createElement('button'); b.type='button'; b.className='th'; b.dataset.i=fr.idx; b.title=fr.name; b.setAttribute('aria-label',fr.name);
-  const c=document.createElement('canvas'); c.width=60; c.height=45; c.className='land'; b.appendChild(c); fr.th=b; fr.tc=c;
-  paintThumb(fr,fr.bmp); strip.appendChild(b); strip.scrollLeft=strip.scrollWidth;
-}
-function paintThumb(fr,img){ const x=fr.tc.getContext('2d'); const s=Math.max(60/fr.w,45/fr.h); x.drawImage(img,(60-fr.w*s)/2,(45-fr.h*s)/2,fr.w*s,fr.h*s); fr.shown=img }
-function clearFrames(){ for(const f of S.frames) if(f.bmp.close) f.bmp.close(); S.frames=[]; S.pool=[]; S.manual=null; clearIcm(); S.timeline=[]; S.seqs.clear(); strip.innerHTML=''; S.t=0; S.lastBlob=null; $('#result').classList.remove('show') }
-
-async function ingestVideo(file, onFrame){
-  const url=URL.createObjectURL(file); const v=document.createElement('video');
-  v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.preload='auto'; v.src=url;
-  await new Promise((res,rej)=>{ v.onloadedmetadata=res; v.onerror=()=>rej(new Error('Could not open '+file.name)) });
-  const dur=Math.min(v.duration||0,20), step=1/12, n=Math.max(1,Math.floor(dur/step));
-  let i=0;
-  for(;i<n;i++){
-    const ok=await new Promise(res=>{ const to=setTimeout(()=>res(false),2500); v.onseeked=()=>{clearTimeout(to);res(true)}; v.currentTime=i*step });
-    if(!ok) break;
-    await addSource(v, v.videoWidth, v.videoHeight, file.name+' '+(i+1)); onFrame();
+  // Fit the fall, release to floor, into the screen height; the path runs down the middle.
+  const xMid = F.map(r => r[X]).sort((a, b) => a - b)[N >> 1];
+  let W = 0, H = 0, dpr = 1, s = 1, ox = 0, oy = 0, padTop = 0, padBottom = 0, gap = 0, photoW = 0;
+  // Fit to the small viewport height (browser bars showing), so the fall
+  // doesn't rescale when a phone's address bar slides away mid-scroll.
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe);
+  function layout() {
+    W = innerWidth; H = innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const fitH = Math.min(H, probe.offsetHeight || H);
+    padTop = Math.max(70, fitH * 0.12); padBottom = Math.max(76, fitH * 0.12);
+    const y0 = F[0][Y] - 40, y1 = D.floor;
+    s = (fitH - padTop - padBottom) / (y1 - y0);
+    oy = padTop - y0 * s;
+    ox = W / 2 - xMid * s;
+    gap = 46 * s + 14; // clear of the widest part of the path
+    photoW = Math.max(84, Math.min(168, W / 2 - gap - 22));
+    photo.style.width = photoW + 'px';
+    readH = read.offsetHeight || 64;
   }
-  if(i<n){ // seeking stalled: play it through instead
-    await new Promise(async res=>{ let next=i*step; v.currentTime=next; try{ await v.play() }catch(e){ res(); return }
-      const tick=()=>{ if(v.ended||v.currentTime>=dur){ res(); return } if(v.currentTime>=next){ next+=step; addSource(v,v.videoWidth,v.videoHeight,file.name).then(onFrame) } requestAnimationFrame(tick) }; tick(); });
-    v.pause();
+  let readH = 64;
+  if (document.fonts) document.fonts.ready.then(() => { readH = read.offsetHeight || readH; kick(); });
+
+  // Where the seed is at time t: position, height and speed between frames, and the nearest frame's seed shape.
+  let seg = 0;
+  function at(t) {
+    while (seg > 0 && F[seg][TT] > t) seg--;
+    while (seg < N - 2 && F[seg + 1][TT] <= t) seg++;
+    const a = Math.max(0, Math.min(1, (t - F[seg][TT]) / (F[seg + 1][TT] - F[seg][TT])));
+    const A = F[seg], B = F[seg + 1], near = a < 0.5 ? A : B;
+    const mix = k => A[k] + (B[k] - A[k]) * a;
+    return { x: mix(X), y: mix(Y), h: mix(HM), v: mix(V), sprite: near[SPR], sx: near[SX], sy: near[SY] };
   }
-  URL.revokeObjectURL(url);
-}
 
-async function ingest(fileList, append){
-  if(S.busy) return;
-  const files=[...fileList].filter(isMedia).sort(byName);
-  if(!files.length){ toast('No photos or videos in that pick.'); return }
-  if(!append) clearFrames();
-  S.busy=true; $('#stage').classList.add('film');
-  const imgs=files.filter(f=>!isVideo(f)), vids=files.filter(isVideo);
-  const every=Math.ceil(imgs.length/MAXF); const pick=every>1 ? imgs.filter((_,i)=>i%every===0) : imgs;
-  let n=0; const tick=()=>{ n++; setStatus(n+' of '+(pick.length)+' landed'); if(n%6===0) rebuild() };
-  for(const f of pick){ try{ const b=await decodeImage(f); await addSource(b, b.width||b.naturalWidth, b.height||b.naturalHeight, f.name); if(b.close) b.close() }catch(e){ console.warn(e) } tick() }
-  for(const f of vids){ setStatus('Reading '+f.name); try{ await ingestVideo(f, ()=>{ if(S.frames.length%6===0) rebuild() }) }catch(e){ toast(e.message) } }
-  S.busy=false;
-  if(!append) S.drop++;
-  if(!S.frames.length){ setStatus('Nothing could be read'); $('#stage').classList.remove('film'); return }
-  S.seed=S.drop; rebuild(); S.playing=true; $('#stage').classList.remove('off');
-  $('#add').classList.add('show'); $('#save').disabled=false;
-}
-function statusLine(){ if(S.busy || !S.frames.length) return;
-  setStatus('Drop '+S.drop+', '+S.frames.length+' frames'+(S.icm==='off' ? '' : ', '+S.pool.length+' made ICM')) }
-
-// ---------- ICM: each chosen frame becomes one long exposure, the camera moving while the shutter is open ----------
-// A move is either a straight translation (dx,dy over the whole exposure) or a turn and/or zoom about a pivot.
-// The exposure is the average of the frame along the move. It is built by doubling: blend the picture with itself
-// shifted one step, then that with itself shifted two steps, then four, so k passes give 2^k evenly spaced samples
-// and only k rounding steps, which keeps streaks smooth in an 8-bit canvas.
-const ICM_MOVES=['vertical','sweep','arc','twirl','zoom','shake'];
-const padC=document.createElement('canvas'), padX=padC.getContext('2d');
-const tmpC=document.createElement('canvas'), tmpX=tmpC.getContext('2d');
-const baseC=document.createElement('canvas'), baseX=baseC.getContext('2d');
-const icmCache=new Map();
-function icmKey(fr){ return fr.idx+'|'+S.icm+'|'+S.travel+'|'+S.ghost+'|'+S.seed }
-function clearIcm(){ for(const c of icmCache.values()) c.width=c.height=0; icmCache.clear() }
-
-// the frame in the middle with mirrored copies around it, so a moving camera never runs off the edge of the picture
-function drawPadded(ctx,fr,px,py){
-  for(let j=-1;j<=1;j++) for(let i=-1;i<=1;i++){
-    ctx.save(); ctx.translate(i===1?px+2*fr.w:px, j===1?py+2*fr.h:py); ctx.scale(i?-1:1, j?-1:1); ctx.drawImage(fr.bmp,0,0); ctx.restore();
+  const camera = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.6"/><path d="M8.5 7l1.6-2.5h3.8L15.5 7"/></svg>';
+  let photoShown = -2;
+  function showPhoto(k) {
+    if (k === photoShown) return;
+    photoShown = k;
+    const p = D.photos[k];
+    if (!p) { photo.innerHTML = ''; return; }
+    if (p.src) {
+      const img = new Image();
+      img.alt = `The seed camera's photo, ${p.t.toFixed(1)} s into the fall`;
+      img.src = p.src;
+      photo.replaceChildren(img);
+    } else photo.innerHTML = camera;
   }
-}
-// m is a fraction of the whole move
-function along(ctx,mv,m){
-  if(mv.kind==='t'){ ctx.translate(mv.dx*m, mv.dy*m); return }
-  const s=Math.pow(mv.sc,m); ctx.translate(mv.px,mv.py); ctx.rotate(mv.th*m); ctx.scale(s,s); ctx.translate(-mv.px,-mv.py);
-}
-function movePoint(mv,m,x,y){
-  if(mv.kind==='t') return [x+mv.dx*m, y+mv.dy*m];
-  const s=Math.pow(mv.sc,m), c=Math.cos(mv.th*m)*s, n=Math.sin(mv.th*m)*s, rx=x-mv.px, ry=y-mv.py;
-  return [mv.px+c*rx-n*ry, mv.py+n*rx+c*ry];
-}
-// how far past each edge the move carries the picture, and the longest path a corner travels
-function reach(mv,w,h){
-  let ox=0, oy=0, D=0;
-  for(const [x,y] of [[0,0],[w,0],[0,h],[w,h]]){ let len=0, prev=null;
-    for(let i=0;i<=16;i++){ const p=movePoint(mv,i/16-.5,x,y); ox=Math.max(ox,-p[0],p[0]-w); oy=Math.max(oy,-p[1],p[1]-h); if(prev) len+=Math.hypot(p[0]-prev[0],p[1]-prev[1]); prev=p }
-    D=Math.max(D,len) }
-  return {px:Math.min(w-2,Math.ceil(ox)+2), py:Math.min(h-2,Math.ceil(oy)+2), D};
-}
-function passesFor(D){ return Math.max(2, Math.min(9, Math.ceil(Math.log2(D/1.1+1)))) }
-function sizePad(W2,H2){ padC.width=W2; padC.height=H2; tmpC.width=W2; tmpC.height=H2 }
-// average padC along the move, from m=0 to m=1
-function smear(pm,k){
-  const n=1<<k;
-  for(let j=0;j<k;j++){
-    tmpX.globalCompositeOperation='copy'; tmpX.drawImage(padC,0,0);
-    padX.save(); padX.globalAlpha=.5; along(padX,pm,(1<<j)/(n-1)); padX.drawImage(tmpC,0,0); padX.restore();
-  }
-}
-function newOut(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,w,h); return c }
 
-function exposeMove(fr,mv,ghost){
-  const w=fr.w, h=fr.h, R=reach(mv,w,h), px=R.px, py=R.py;
-  sizePad(w+2*px, h+2*py); drawPadded(padX,fr,px,py);
-  const pm = mv.kind==='t' ? mv : Object.assign({},mv,{px:mv.px+px, py:mv.py+py});
-  smear(pm, passesFor(R.D));
-  // ghost: the camera held still for part of the exposure before it moved
-  if(ghost>0){ padX.save(); padX.globalAlpha=ghost; drawPadded(padX,fr,px,py); padX.restore() }
-  const out=newOut(w,h), ox=out.getContext('2d');
-  ox.translate(-px,-py); along(ox,pm,-.5); ox.drawImage(padC,0,0);
-  return out;
-}
-// shake: a few pauses joined by short jerks, so ghost copies overlap with streaks between them
-function exposeShake(fr,r,ghost){
-  const w=fr.w, h=fr.h, K=3+Math.floor(r()*3), step=S.travel*Math.min(w,h)*.45;
-  let pts=[[0,0]], a=r()*Math.PI*2;
-  for(let i=1;i<K;i++){ a+=Math.PI*.6+(r()-.5)*2.4; const L=step*(.5+r()); pts.push([pts[i-1][0]+Math.cos(a)*L, pts[i-1][1]+Math.sin(a)*L]) }
-  const mx=pts.reduce((s,p)=>s+p[0],0)/K, my=pts.reduce((s,p)=>s+p[1],0)/K; pts=pts.map(p=>[p[0]-mx,p[1]-my]);
-  const px=Math.min(w-2,Math.ceil(Math.max(...pts.map(p=>Math.abs(p[0]))))+2), py=Math.min(h-2,Math.ceil(Math.max(...pts.map(p=>Math.abs(p[1]))))+2);
-  const W2=w+2*px, H2=h+2*py; baseC.width=W2; baseC.height=H2; drawPadded(baseX,fr,px,py);
-  const out=newOut(w,h), ox=out.getContext('2d'); let total=0;
-  const lay=(src,x,y,wt)=>{ if(wt<=0) return; total+=wt; ox.globalAlpha=wt/total; ox.setTransform(1,0,0,1,x-px,y-py); ox.drawImage(src,0,0) };
-  const dwell=Math.min(.85,.3+ghost), lens=[]; let sum=0;
-  for(let i=0;i<K-1;i++){ const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]); lens.push(L); sum+=L }
-  for(let i=0;i<K;i++) lay(baseC,pts[i][0],pts[i][1],dwell/K);
-  for(let i=0;i<K-1;i++){
-    sizePad(W2,H2); padX.drawImage(baseC,0,0);
-    smear({kind:'t',dx:pts[i+1][0]-pts[i][0],dy:pts[i+1][1]-pts[i][1]}, passesFor(lens[i]));
-    lay(padC,pts[i][0],pts[i][1],(1-dwell)*lens[i]/(sum||1));
-  }
-  ox.setTransform(1,0,0,1,0,0); ox.globalAlpha=1;
-  return out;
-}
-function icmRender(fr){
-  const r=rng32(S.seed*7907+fr.idx*131+3);
-  const style = S.icm==='mixed' ? ICM_MOVES[Math.floor(r()*ICM_MOVES.length)] : S.icm;
-  const w=fr.w, h=fr.h, t=S.travel, vary=()=>.7+.6*r(), sgn=()=>r()<.5?-1:1;
-  let mv;
-  switch(style){
-    case 'shake': return exposeShake(fr,r,S.ghost);
-    case 'vertical': { const a=Math.PI/2+(r()-.5)*.3, L=t*h*1.5*vary(); mv={kind:'t',dx:Math.cos(a)*L,dy:Math.sin(a)*L}; break }
-    case 'sweep': { const a=(r()-.5)*.24, L=t*w*1.2*vary(); mv={kind:'t',dx:Math.cos(a)*L,dy:Math.sin(a)*L}; break }
-    case 'arc': { const a=r()*Math.PI*2, R=Math.hypot(w,h)*(.7+.6*r()); mv={kind:'s',px:w/2+Math.cos(a)*R,py:h/2+Math.sin(a)*R,th:sgn()*t*w*.9*vary()/R,sc:1}; break }
-    case 'twirl': mv={kind:'s',px:w*(.4+.2*r()),py:h*(.4+.2*r()),th:sgn()*t*1.8*vary(),sc:1+t*.3*r()}; break;
-    default: mv={kind:'s',px:w*(.35+.3*r()),py:h*(.35+.3*r()),th:(r()-.5)*t*.3,sc:1+t*1.8*vary()}; // zoom burst
-  }
-  return exposeMove(fr,mv,S.ghost);
-}
-function icmFor(fr){
-  const k=icmKey(fr); let c=icmCache.get(k);
-  if(!c){ c=icmRender(fr); icmCache.set(k,c); if(fr.th && fr.th.getAttribute('aria-pressed')==='true') paintThumb(fr,c) }
-  return c;
-}
-
-// ---------- which frames go into the edit ----------
-// auto: the sharpest frame from each stretch of the fall; or the ones tapped in the strip
-function autoPicks(){
-  const M=S.frames.length, k=Math.min(S.picks,M), out=[];
-  for(let i=0;i<k;i++){ const a=Math.floor(i*M/k), b=Math.max(a+1,Math.floor((i+1)*M/k)); let best=a;
-    for(let j=a;j<b;j++) if(S.frames[j].sharp>S.frames[best].sharp) best=j; out.push(S.frames[best]) }
-  return out;
-}
-function makePool(){
-  if(S.icm==='off') return S.frames;
-  const picked = S.manual ? S.frames.filter(f=>S.manual.has(f.idx)) : autoPicks();
-  return picked.map(src=>({src, w:src.w, h:src.h, lum:src.lum, sharp:src.sharp, hue:src.hue, name:src.name, idx:src.idx, get bmp(){ return icmFor(src) }}));
-}
-function pruneIcm(){
-  const keep=new Set(S.icm==='off' ? [] : S.pool.map(p=>icmKey(p.src)));
-  for(const [k,c] of icmCache) if(!keep.has(k)){ c.width=c.height=0; icmCache.delete(k) }
-}
-// develop the chosen frames in the background, a few at a time, so the thumbnails turn into ICM photographs
-let warmGen=0;
-function warm(){
-  const gen=++warmGen; if(S.icm==='off') return; const list=S.pool.slice(); let i=0;
-  const step=()=>{ if(gen!==warmGen) return; const t0=performance.now();
-    while(i<list.length && performance.now()-t0<12) icmFor(list[i++].src);
-    if(i<list.length) setTimeout(step,0) };
-  setTimeout(step,0);
-}
-function refreshThumbs(){
-  const on=S.icm!=='off', inPool=new Set(on ? S.pool.map(p=>p.idx) : []);
-  strip.classList.toggle('picking', on);
-  for(const fr of S.frames){ if(!fr.th) continue; const sel=inPool.has(fr.idx);
-    if(on) fr.th.setAttribute('aria-pressed',String(sel)); else fr.th.removeAttribute('aria-pressed');
-    const img=(sel && icmCache.get(icmKey(fr))) || fr.bmp; if(fr.shown!==img) paintThumb(fr,img) }
-  $('#icmdials').classList.toggle('off', !on);
-  $('#autopick').hidden=!(on && S.manual);
-  $('#picktext').textContent = !on ? 'Every frame goes into the edit as shot.'
-    : S.manual ? S.pool.length+' frames picked by hand.'
-    : 'Takes the sharpest frame from each stretch of the fall. Tap frames in the strip to choose them yourself.';
-}
-
-// ---------- the edit ----------
-function seqFor(pass){
-  if(S.seqs.has(pass)) return S.seqs.get(pass);
-  const F=S.pool, base=F.map((_,i)=>i); let seq;
-  switch(S.order){
-    case 'scatter': seq=shuffle(base, rng32(S.seed*7919+pass*31+1)); break;
-    case 'dark':  seq=base.sort((a,b)=>F[a].lum-F[b].lum); break;
-    case 'sharp': seq=base.sort((a,b)=>F[b].sharp-F[a].sharp); break;
-    case 'hue':   seq=base.sort((a,b)=>F[a].hue-F[b].hue); break;
-    default: seq=base;
-  }
-  if(S.order!=='scatter' && S.order!=='fall' && pass%2===1) seq=seq.slice().reverse();
-  S.seqs.set(pass,seq); return seq;
-}
-function frameAt(pass,j){ const seq=seqFor(pass); const M=seq.length; return S.pool[seq[((j%M)+M)%M]] }
-
-function buildTimeline(){
-  const M=S.pool.length; if(!M) return [];
-  const N=Math.round(S.len*FPS), r=rng32(S.seed*104729+7), tl=[];
-  const fade = S.gentle ? Math.max(S.fade,3) : S.fade;
-  const holdBase = S.gentle ? Math.max(S.hold,3) : S.hold;
-  const beatLen=Math.round(FPS*.8), beats=new Set();
-  for(let b=1;b<=S.beats;b++) beats.add(Math.max(0, Math.round(N*b/(S.beats+1)) - (beatLen>>1)));
-  let k=0, i=0, pass=0, cx=.5, cy=.5, rot=0;
-  while(k<N){
-    if(beats.has(k)){
-      const c0=i; for(let b=0;b<beatLen&&k<N;b++,k++){ const u=b/beatLen; tl.push({pass,p:c0+u*3,w:10,z:1+.3*u,rot,cx,cy}) }
-      i+=3; if(i>=M){ i-=M; pass++ } continue;
+  function draw(t, p) {
+    const st = at(t);
+    const hx = st.x * s + ox, hy = st.y * s + oy;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    const fy = Math.round(D.floor * s + oy) + 0.5;
+    ctx.strokeStyle = 'rgba(255,255,255,.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(W, fy); ctx.stroke();
+    // The path so far: the trail image, uncovered down to where the seed is now.
+    ctx.globalCompositeOperation = 'lighter';
+    if (trail.naturalWidth) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, W, t >= T ? H : hy + 2); ctx.clip();
+      ctx.drawImage(trail, D.trail.x * s + ox, D.trail.y * s + oy, D.trail.w * s, D.trail.h * s);
+      ctx.restore();
     }
-    const extra = r()<S.stutter ? 1+Math.floor(r()*4) : 0;
-    const hold=holdBase+extra;
-    cx=Math.min(.85,Math.max(.15, cx+(r()-.5)*S.wander*.5)); cy=Math.min(.85,Math.max(.15, cy+(r()-.5)*S.wander*.5));
-    if(S.order==='scatter' && S.wander>.5){ cx=.15+r()*.7; cy=.15+r()*.7 }
-    rot=(r()-.5)*S.tumble;
-    for(let f=0;f<hold&&k<N;f++,k++) tl.push({pass,p:i+f/hold,w:fade,z:1,rot,cx,cy});
-    i++; if(i>=M){ i=0; pass++ }
+    // The seed itself, as it looked in that video frame.
+    if (st.sprite >= 0 && seeds.naturalWidth) {
+      const c = D.seeds.cell, col = st.sprite % D.seeds.cols, row = Math.floor(st.sprite / D.seeds.cols);
+      ctx.drawImage(seeds, col * c, row * c, c, c, (Math.round(st.sx) - c / 2) * s + ox, (Math.round(st.sy) - c / 2) * s + oy, c * s, c * s);
+    } else {
+      // In front of the ceiling lights the seed can't be seen; mark the tracked point.
+      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 8);
+      g.addColorStop(0, 'rgba(255,255,255,.95)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Numbers beside the seed, the photo it took on the other side.
+    const shown = Math.min(1, p / LEAD);
+    const floorY = D.floor * s + oy;
+    const ry = Math.max(padTop * 0.8, Math.min(floorY - readH / 2 - 10, hy));
+    speedEl.textContent = st.v.toFixed(1);
+    heightEl.textContent = Math.max(0, st.h).toFixed(1);
+    read.style.transform = `translate3d(${Math.round(hx + gap)}px,${Math.round(ry)}px,0) translateY(-50%)`;
+    read.style.opacity = shown;
+    let k = -1;
+    for (let i = 0; i < D.photos.length; i++) if (D.photos[i].t <= t + 1e-6) k = i;
+    showPhoto(k);
+    const ph = photoW * 3 / 4;
+    const py = Math.max(padTop * 0.8 - ph / 2, Math.min(floorY - ph - 10, hy - ph / 2));
+    photo.style.transform = `translate3d(${Math.round(hx - gap - photoW)}px,${Math.round(py)}px,0)`;
+    photo.style.opacity = k >= 0 ? shown : 0;
+    key.style.opacity = shown;
+    tick.style.left = `${Math.min(1, st.v / D.vmax) * 100}%`;
+    mark.style.opacity = 1 - Math.min(1, p / (LEAD * 2));
   }
-  return tl;
-}
 
-// ---------- rendering ----------
-const noise=document.createElement('canvas'); noise.width=noise.height=256;
-(()=>{ const x=noise.getContext('2d'); const im=x.createImageData(256,256); const d=im.data; for(let i=0;i<d.length;i+=4){ const v=96+Math.random()*64|0; d[i]=d[i+1]=d[i+2]=v; d[i+3]=255 } x.putImageData(im,0,0) })();
-
-function drawCover(ctx,fr,W,H,zoom,rotDeg,cx,cy){
-  const th=rotDeg*Math.PI/180, c=Math.abs(Math.cos(th)), s=Math.abs(Math.sin(th));
-  const bw=W*c+H*s, bh=W*s+H*c; const sc=Math.max(bw/fr.w, bh/fr.h)*zoom;
-  const vw=bw/sc/fr.w, vh=bh/sc/fr.h; cx=Math.min(1-vw/2,Math.max(vw/2,cx)); cy=Math.min(1-vh/2,Math.max(vh/2,cy));
-  ctx.save(); ctx.translate(W/2,H/2); ctx.rotate(th); ctx.scale(sc,sc); ctx.translate(-cx*fr.w,-cy*fr.h); ctx.drawImage(fr.bmp,0,0); ctx.restore();
-}
-function palette(){ if(S.palette==='custom'){ return {contrast:.5,desat:.85,tint:S.tint,amt:.85,darken:.4,dark:S.tint,vig:.5} } return PALETTES[S.palette] }
-function grade(ctx,W,H,k){
-  const P=palette(); const contrast=S.gentle ? P.contrast*.5 : P.contrast;
-  if(contrast>0){ ctx.globalCompositeOperation='overlay'; ctx.globalAlpha=contrast; ctx.drawImage(ctx.canvas,0,0) }
-  if(P.desat>0){ ctx.globalCompositeOperation='saturation'; ctx.globalAlpha=P.desat; ctx.fillStyle='#808080'; ctx.fillRect(0,0,W,H) }
-  if(P.tint){ ctx.globalCompositeOperation='color'; ctx.globalAlpha=P.amt; ctx.fillStyle=P.tint; ctx.fillRect(0,0,W,H) }
-  if(P.darken>0){ ctx.globalCompositeOperation='multiply'; ctx.globalAlpha=P.darken; ctx.fillStyle=P.dark||P.tint; ctx.fillRect(0,0,W,H) }
-  if(P.vig>0){ ctx.globalCompositeOperation='multiply'; ctx.globalAlpha=P.vig; const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75); g.addColorStop(0,'#fff'); g.addColorStop(1,'#000'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H) }
-  if(S.grain>0){ ctx.globalCompositeOperation='overlay'; ctx.globalAlpha=S.grain; const ox=(k*97)%256, oy=(k*57)%256; ctx.save(); ctx.translate(-ox,-oy); ctx.fillStyle=ctx.createPattern(noise,'repeat'); ctx.fillRect(0,0,W+256,H+256); ctx.restore() }
-  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
-}
-function renderFrame(ctx,W,H,k){
-  const e=S.timeline[k]; if(!e) return;
-  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
-  const items=[];
-  if(e.w<=1) items.push([Math.round(e.p),1]);
-  else { const half=e.w/2; for(let j=Math.floor(e.p-half);j<=Math.ceil(e.p+half);j++){ const wt=1-Math.abs(j-e.p)/half; if(wt>.01) items.push([j,wt]) } }
-  let acc=0; for(const [j,wt] of items){ acc+=wt; ctx.globalAlpha=wt/acc; drawCover(ctx,frameAt(e.pass,j),W,H,S.zoom*e.z,e.rot,e.cx,e.cy) }
-  ctx.globalAlpha=1; grade(ctx,W,H,k);
-}
-
-// empty stage: blank paper; the samara drawing (samara-seed.png) sits over it in .empty
-const view=$('#view'), vctx=view.getContext('2d');
-function drawSamara(){
-  const W=view.width,H=view.height; vctx.setTransform(1,0,0,1,0,0); vctx.globalCompositeOperation='source-over'; vctx.globalAlpha=1;
-  vctx.fillStyle='#e2e5e0'; vctx.fillRect(0,0,W,H);
-}
-
-// ---------- playback ----------
-let last=0, acc=0, drawnT=-1;
-function loop(ts){
-  const N=S.timeline.length;
-  if(N){ if(S.playing){ acc+=ts-last; const dt=1000/FPS; if(acc>dt*4) acc=dt; while(acc>=dt){ S.t=(S.t+1)%N; acc-=dt } }
-    if(drawnT!==S.t){ renderFrame(vctx,view.width,view.height,S.t); drawnT=S.t; $('#scrub').value=S.t; updateReadout() } }
-  last=ts; requestAnimationFrame(loop);
-}
-function updateReadout(){ const N=S.timeline.length; $('#readout').textContent = N ? (S.t/FPS).toFixed(1)+' / '+(N/FPS).toFixed(1)+' s' : '0.0 s' }
-function rebuild(){
-  S.pool=makePool(); pruneIcm();
-  S.seqs.clear(); S.timeline=buildTimeline(); S.lastBlob=null; drawnT=-1;
-  const N=S.timeline.length; $('#scrub').max=Math.max(0,N-1); if(S.t>=N) S.t=0; updateReadout();
-  refreshThumbs(); statusLine(); if(!S.busy) warm();
-}
-function setAspect(a){
-  S.aspect=a; const [W,H]=OUT[a]; view.width=Math.round(W*2/3); view.height=Math.round(H*2/3);
-  $('#stage').style.setProperty('--ar', W+'/'+H); $('#stage').style.setProperty('--arn', (W/H).toFixed(4)); $('#resvid').style.aspectRatio=W+'/'+H; drawnT=-1; if(!S.frames.length) drawSamara();
-}
-
-// ---------- export ----------
-const CODECS=['avc1.42001f','avc1.4d001f','avc1.640028','avc1.42002a'];
-async function pickCodec(W,H){
-  if(!('VideoEncoder' in window) || !window.Mp4Muxer) return null;
-  for(const codec of CODECS){ try{ const r=await VideoEncoder.isConfigSupported({codec,width:W,height:H,bitrate:5e6,framerate:FPS}); if(r.supported) return codec }catch(e){} }
-  return null;
-}
-async function exportFast(c,ctx,W,H,N,codec,prog){
-  const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(), video:{codec:'avc',width:W,height:H,frameRate:FPS}, fastStart:'in-memory'});
-  let err=null; const enc=new VideoEncoder({output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta), error:e=>{err=e}});
-  enc.configure({codec,width:W,height:H,bitrate:5e6,framerate:FPS,avc:{format:'avc'}});
-  for(let k=0;k<N;k++){
-    if(err) throw err;
-    renderFrame(ctx,W,H,k);
-    const vf=new VideoFrame(c,{timestamp:Math.round(k*1e6/FPS),duration:Math.round(1e6/FPS)});
-    enc.encode(vf,{keyFrame:k%(FPS*2)===0}); vf.close();
-    while(enc.encodeQueueSize>4) await new Promise(r=>setTimeout(r,4));
-    if(k%4===0) prog(k/N);
+  // Scroll sets the time; the drawing eases toward it so wheel steps don't jump.
+  function goal() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    return { p, t: Math.min(1, Math.max(0, (p - LEAD) / (1 - LEAD - TAIL))) * T };
   }
-  await enc.flush(); enc.close(); if(err) throw err; muxer.finalize();
-  return new Blob([muxer.target.buffer],{type:'video/mp4'});
-}
-async function exportLive(c,ctx,W,H,N,prog){
-  if(!('MediaRecorder' in window) || !c.captureStream) throw new Error('This browser cannot encode video.');
-  const stream=c.captureStream(FPS);
-  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
-  const rec=new MediaRecorder(stream, Object.assign({videoBitsPerSecond:5e6}, mime?{mimeType:mime}:{}));
-  const chunks=[]; rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data) };
-  const stopped=new Promise(res=>rec.onstop=res);
-  renderFrame(ctx,W,H,0); rec.start(250);
-  await new Promise(res=>{ const dt=1000/FPS, t0=performance.now(); let k=0;
-    const tick=()=>{ const want=Math.min(N-1,Math.floor((performance.now()-t0)/dt)); while(k<want){ k++; renderFrame(ctx,W,H,k) } prog(k/N); if(k<N-1) requestAnimationFrame(tick); else setTimeout(res,400) }; requestAnimationFrame(tick) });
-  rec.stop(); await stopped;
-  return new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});
-}
-async function exportClip(prog){
-  const [W,H]=OUT[S.aspect]; const c=document.createElement('canvas'); c.width=W; c.height=H; const ctx=c.getContext('2d');
-  const N=S.timeline.length; const codec=await pickCodec(W,H);
-  return codec ? exportFast(c,ctx,W,H,N,codec,prog) : exportLive(c,ctx,W,H,N,prog);
-}
-
-// saving: inside Claude through the downloads capability, elsewhere through the share sheet or a download
-const downloadsP = (window.claude && typeof claude.use==='function') ? claude.use('downloads').catch(()=>null) : Promise.resolve(null);
-async function deliver(blob,name){
-  if(window.claude && typeof claude.use==='function'){
-    const d=await downloadsP;
-    if(!d){ toast('Saving is not available in this view. The clip plays below.'); return }
-    try{ await d.save({filename:name,data:blob}); toast('Saved '+name) }
-    catch(e){ if(e&&e.code==='declined') return; if(e&&e.code==='host_unavailable'){ toast('This app cannot save files. Open the page in a browser to save.'); return } toast('Could not save: '+(e&&e.message||e)) }
-    return;
+  let now = null, last = 0, raf = 0;
+  function frame(ms) {
+    raf = 0;
+    const g = goal();
+    if (now === null || reduce) now = g.t;
+    else now += (g.t - now) * (1 - Math.exp(-Math.min(64, ms - last) / 70));
+    last = ms;
+    if (Math.abs(g.t - now) < 1e-4) now = g.t;
+    draw(now, g.p);
+    if (now !== g.t) raf = requestAnimationFrame(frame);
   }
-  const file=new File([blob],name,{type:blob.type});
-  if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:'Samara clip'}); return }catch(e){ if(e.name==='AbortError') return } }
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
-}
-function setProgress(p,label){
-  const b=$('#save'), f=$('#fill'), t=$('#savetext');
-  if(p==null){ b.disabled=!S.frames.length; f.style.width='0'; t.textContent='Save clip'; return }
-  b.disabled=true; f.style.width=(p*100).toFixed(0)+'%'; t.textContent=label+' '+(p*100).toFixed(0)+'%';
-}
-async function onSave(){
-  if(!S.timeline.length || S.exporting) return;
-  S.exporting=true; const wasPlaying=S.playing; S.playing=false;
-  try{
-    if(!S.lastBlob){ setProgress(0,'Encoding'); S.lastBlob=await exportClip(p=>setProgress(p,'Encoding'));
-      const ext=/mp4/.test(S.lastBlob.type)?'mp4':'webm'; S.lastName='samara-drop-'+String(S.drop).padStart(2,'0')+'.'+ext;
-      const v=$('#resvid'); v.src=URL.createObjectURL(S.lastBlob); v.play().catch(()=>{});
-      $('#restext').textContent=S.lastName+', '+(S.lastBlob.size/1048576).toFixed(1)+' MB'; $('#result').classList.add('show'); }
-    await deliver(S.lastBlob,S.lastName);
-  }catch(e){ console.error(e); toast('Export failed: '+(e&&e.message||e)) }
-  finally{ S.exporting=false; S.playing=wasPlaying; setProgress(null) }
-}
-
-// ---------- UI ----------
-let toastT; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3200) }
-function setStatus(m){ $('#status').textContent=m }
-const FMT={len:v=>v.toFixed(1)+' s', fade:v=>v, hold:v=>v, stutter:v=>Math.round(v*100)+'%', zoom:v=>v.toFixed(1)+'×', tumble:v=>v+'°', wander:v=>Math.round(v*100)+'%', grain:v=>Math.round(v*100)+'%'};
-function syncInputs(){
-  for(const id in FMT){ const el=$('#'+id); el.value=S[id]; $('#'+id+'_o').textContent=FMT[id](S[id]) }
-  $$('#swatches .sw').forEach(b=>b.setAttribute('aria-pressed', b.dataset.pal===S.palette));
-  $$('#order button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.order===S.order));
-  $$('#beats button').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.beats===S.beats));
-  $$('#aspect button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.aspect===S.aspect));
-  $$('#icm button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.icm===S.icm));
-  for(const id in IFMT){ $('#'+id).value=S[id]; $('#'+id+'_o').textContent=IFMT[id](S[id]) }
-  $('#gentle').checked=S.gentle;
-}
-// the ICM controls shape the photographs, not the edit, so they leave the preset chips alone
-const IFMT={picks:v=>v, travel:v=>Math.round(v*100)+'%', ghost:v=>Math.round(v*100)+'%'};
-for(const id in IFMT){ $('#'+id).addEventListener('input', e=>{ S[id]=+e.target.value; $('#'+id+'_o').textContent=IFMT[id](S[id]); if(id==='picks') S.manual=null; rebuild() }) }
-$('#icm').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; S.icm=b.dataset.icm; syncInputs(); rebuild() });
-$('#autopick').addEventListener('click', ()=>{ S.manual=null; rebuild() });
-strip.addEventListener('click', e=>{
-  const b=e.target.closest('.th'); if(!b) return; const fr=S.frames[+b.dataset.i]; if(!fr) return;
-  if(S.icm==='off'){ toast('Choose an ICM move to pick frames by hand.'); return }
-  if(!S.manual) S.manual=new Set(S.pool.map(p=>p.idx));
-  if(S.manual.has(fr.idx)){ if(S.manual.size<=1){ toast('Keep at least one frame.'); return } S.manual.delete(fr.idx) }
-  else S.manual.add(fr.idx);
-  rebuild();
-});
-for(const id in FMT){ $('#'+id).addEventListener('input', e=>{ S[id]=+e.target.value; $('#'+id+'_o').textContent=FMT[id](S[id]); $$('#chips .chip').forEach(b=>b.setAttribute('aria-pressed','false')); rebuild() }) }
-$('#chips').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(!b) return; Object.assign(S, PRESETS[b.dataset.preset]); $$('#chips .chip').forEach(x=>x.setAttribute('aria-pressed', x===b)); syncInputs(); rebuild() });
-$('#swatches').addEventListener('click', e=>{ const b=e.target.closest('.sw'); if(!b) return; S.palette=b.dataset.pal; syncInputs(); rebuild() });
-$('#tint').addEventListener('input', e=>{ S.tint=e.target.value; S.palette='custom'; syncInputs(); rebuild() });
-$('#order').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; S.order=b.dataset.order; syncInputs(); rebuild() });
-$('#beats').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; S.beats=+b.dataset.beats; syncInputs(); rebuild() });
-$('#aspect').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; setAspect(b.dataset.aspect); syncInputs(); rebuild() });
-$('#gentle').addEventListener('change', e=>{ S.gentle=e.target.checked; rebuild() });
-$('#remake').addEventListener('click', ()=>{ S.seed++; rebuild(); toast('Reshuffled') });
-$('#tap').addEventListener('click', ()=>{ if(!S.timeline.length) return; S.playing=!S.playing; $('#stage').classList.toggle('off',!S.playing) });
-$('#scrub').addEventListener('input', e=>{ S.playing=false; $('#stage').classList.add('off'); S.t=+e.target.value });
-$('#save').addEventListener('click', onSave);
-$('#resave').addEventListener('click', ()=>{ if(S.lastBlob) deliver(S.lastBlob,S.lastName) });
-
-const fileIn=$('#fileIn'), dirIn=$('#dirIn'); let appendNext=false;
-$('#pick').addEventListener('click', ()=>{ appendNext=false; fileIn.click() });
-$('#add').addEventListener('click', ()=>{ appendNext=true; fileIn.click() });
-fileIn.addEventListener('change', ()=>{ const fs=[...fileIn.files]; fileIn.value=''; ingest(fs, appendNext) });
-dirIn.addEventListener('change', ()=>{ const fs=[...dirIn.files]; dirIn.value=''; ingest(fs, false) });
-// long-press or right-click on Pick opens a folder picker where the browser has one
-$('#pick').addEventListener('contextmenu', e=>{ e.preventDefault(); if('webkitdirectory' in dirIn) dirIn.click() });
-document.addEventListener('dragover', e=>e.preventDefault());
-document.addEventListener('drop', e=>{ e.preventDefault(); if(e.dataTransfer&&e.dataTransfer.files.length) ingest(e.dataTransfer.files,false) });
-
-// flashing notice, once per browser
-const veil=$('#veil'); let warned=false; try{ warned=localStorage.getItem('samara-warned')==='1' }catch(e){}
-if(!warned) veil.classList.add('show');
-function closeVeil(){ veil.classList.remove('show'); try{ localStorage.setItem('samara-warned','1') }catch(e){} }
-$('#veil_ok').addEventListener('click', closeVeil);
-$('#veil_gentle').addEventListener('click', ()=>{ S.gentle=true; syncInputs(); rebuild(); closeVeil() });
-
-setAspect('4:3'); syncInputs(); refreshThumbs(); drawSamara(); requestAnimationFrame(ts=>{ last=ts; loop(ts) });
+  function kick() { if (!raf) raf = requestAnimationFrame(ms => { last = ms - 16; frame(ms); }); }
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', () => { layout(); kick(); });
+  layout();
+  kick();
 })();
 </script>
 </body>
