@@ -1,6 +1,6 @@
 # Samara Clip Maker
 
-A phone-first web page that turns the frames from one fall of a samara-shaped drop camera into a short flicker clip, in the manner of Stan Brakhage's hand-painted films, with ICM (intentional camera movement) blends as an ingredient.
+A phone-first web page that turns the frames from one fall of a samara-shaped drop camera into a short flicker clip, in the manner of Stan Brakhage's hand-painted films. Chosen frames are first turned into ICM (intentional camera movement) photographs, and those are what the clip is cut from.
 
 Live page: https://yanmaggie53.github.io/samara-clip-maker/
 
@@ -14,6 +14,17 @@ Part of a project building a maple-seed-shaped camera: drop it, it spins down ta
 4. Tap **Save clip** to encode an mp4 and send it to the share sheet.
 
 The **+** button adds another drop's frames to the current one, for cutting several drops together. Right-click or long-press **Pick frames** to choose a whole folder where the browser allows it. Drag and drop works on a laptop.
+
+## ICM photographs
+
+Before the edit, the page chooses frames from the drop and turns each one into an ICM (intentional camera movement) photograph: one long exposure taken while the camera moves. Only those photographs go into the clip.
+
+- **ICM** picks the camera move: **Vertical** (the classic tree pull), **Sweep** (a horizontal pan), **Arc** (swinging the camera round a far pivot), **Twirl** (turning it), **Zoom** (a zoom burst), **Shake** (a few pauses joined by jerks), or **Mixed**, a different move for each frame. **Off** sends every frame into the edit as shot.
+- **Picks** is how many frames are chosen. Auto-pick takes the sharpest frame from each stretch of the fall. Tap thumbnails in the strip to choose frames yourself; chosen frames turn into their ICM version in the strip. **Auto-pick again** goes back.
+- **Travel** is how far the camera moves while the shutter is open.
+- **Ghost** is how much of the exposure the camera holds still, so a sharp trace of the scene shows through the streaks.
+
+**Reshuffle the chance parts** also re-takes every ICM photograph with new moves.
 
 ## Dials
 
@@ -38,4 +49,4 @@ The page sorts frames by filename, so the camera should write one folder per dro
 
 ## How it works
 
-Everything runs in the browser. Each output frame at 24 fps is a weighted blend of a sliding window of source frames, with holds and seeded chance repeats, then a crop, rotation and canvas-composite colour grade. Export uses WebCodecs to encode H.264 into an mp4 (via [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), MIT), and falls back to MediaRecorder where WebCodecs is missing. No server, no build step: `index.html` and `mp4-muxer.js` are the whole site.
+Everything runs in the browser. Each ICM photograph is the average of its frame along the camera's path. It is built by doubling: blend the picture with itself moved one step, then the result with itself moved two steps, then four, so 9 passes give 512 evenly spaced samples with smooth streaks. Mirrored copies around the frame keep the moving camera from running off its edge. Each output frame at 24 fps is a weighted blend of a sliding window of source frames, with holds and seeded chance repeats, then a crop, rotation and canvas-composite colour grade. Export uses WebCodecs to encode H.264 into an mp4 (via [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), MIT), and falls back to MediaRecorder where WebCodecs is missing. No server, no build step: `index.html` and `mp4-muxer.js` are the whole site, plus the maple seed drawing (`samara-seed.png`) and its icons (`favicon.ico`, `apple-touch-icon.png`).
