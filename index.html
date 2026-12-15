@@ -35,15 +35,18 @@ canvas{position:absolute;left:0;top:0;display:block}
 .key .bar{position:relative;display:block;width:150px;height:3px;border-radius:2px}
 .key .tick{position:absolute;top:-5px;width:2px;height:13px;margin-left:-1px;border-radius:1px;background:var(--ink)}
 /* After the fall: its speed as a plain line graph. */
-.after{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:56px calc(20px + env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
-.after figure{width:100%;max-width:640px}
+/* It slides up over the end of the fall, its top fading in, so the room
+   blends into the field of seeds behind the graph. */
+.after{--blend:30vh;position:relative;z-index:1;margin-top:calc(-1 * var(--blend));min-height:calc(100vh + var(--blend));min-height:calc(100svh + var(--blend));display:grid;place-items:center;padding:calc(var(--blend) + 56px) calc(20px + env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));background:#000;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,rgba(0,0,0,.2) calc(var(--blend) * .3),rgba(0,0,0,.6) calc(var(--blend) * .6),#000 var(--blend));
+  mask-image:linear-gradient(to bottom,transparent,rgba(0,0,0,.2) calc(var(--blend) * .3),rgba(0,0,0,.6) calc(var(--blend) * .6),#000 var(--blend))}
+.after .field{position:absolute;left:0;top:0;opacity:.13;pointer-events:none}
+.after figure{position:relative;width:100%;max-width:640px}
 .after svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .after text{font-family:var(--f);font-size:11px;fill:var(--mute)}
 .after .grid{stroke:rgba(255,255,255,.1)}
 .after .axis{stroke:rgba(255,255,255,.34)}
 .after .line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.after .seeds{opacity:0;transition:opacity 1.6s ease}
-.after svg.drawn .seeds{opacity:.13}
 .after .hover{opacity:0;pointer-events:none;transition:opacity .15s}
 .after .hover.on{opacity:1}
 .after .hover line{stroke:rgba(255,255,255,.4)}
@@ -64,7 +67,8 @@ canvas{position:absolute;left:0;top:0;display:block}
     <p class="sr" id="summary"></p>
   </div>
 </section>
-<section class="after">
+<section class="after" id="after">
+  <canvas class="field" id="field" aria-hidden="true"></canvas>
   <figure>
     <svg id="graph" role="img" aria-labelledby="graphsaid"></svg>
     <figcaption class="sr" id="graphsaid"></figcaption>
@@ -78,7 +82,7 @@ canvas{position:absolute;left:0;top:0;display:block}
   if (!D) return;
   const F = D.frames, N = F.length, T = F[N - 1][0];
   const [TT, X, Y, HM, V, SPR, SX, SY] = [0, 1, 2, 3, 4, 5, 6, 7];
-  const LEAD = 0.04, TAIL = 0.06; // bits of scroll before the fall starts and after it lands
+  const LEAD = 0.04, TAIL = 0.08; // bits of scroll before the fall starts and after it lands
   const ROOM = 0.8;                // how bright the room behind the path is drawn
   const $ = id => document.getElementById(id);
   const sec = $('fallsec'), stage = $('stage');
@@ -101,7 +105,8 @@ canvas{position:absolute;left:0;top:0;display:block}
   $('summary').textContent = `The path of the fall, colored by speed, over the room it fell through. ${said}`;
 
   const trail = new Image(), seeds = new Image(), scene = new Image();
-  trail.onload = seeds.onload = () => { dirty = true; kick(); };
+  trail.onload = () => { dirty = true; kick(); };
+  seeds.onload = () => { dirty = true; paintField(); kick(); };
   scene.onload = () => { paintRoom(); kick(); };
   trail.src = D.trail.src;
   seeds.src = D.seeds.src;
@@ -109,7 +114,7 @@ canvas{position:absolute;left:0;top:0;display:block}
 
   // Fit the fall, release to floor, into the screen height; the path runs down the middle.
   const xMid = F.map(r => r[X]).sort((a, b) => a - b)[N >> 1];
-  let W = 0, H = 0, dpr = 1, s = 1, ox = 0, oy = 0, padTop = 0, padBottom = 0, gap = 0, photoW = 0, span = 1;
+  let W = 0, H = 0, dpr = 1, s = 1, ox = 0, oy = 0, padTop = 0, padBottom = 0, gap = 0, photoW = 0, span = 1, blendPx = 0;
   let readH = 64, dirty = true;
   // Fit to the small viewport height (browser bars showing), so the fall
   // doesn't rescale when a phone's address bar slides away mid-scroll.
@@ -136,8 +141,10 @@ canvas{position:absolute;left:0;top:0;display:block}
     photo.style.width = photoW + 'px';
     readH = read.offsetHeight || 64;
     span = Math.max(1, sec.offsetHeight - H);
+    blendPx = -parseFloat(getComputedStyle(after).marginTop) || 0; // how far the seed field overlaps the fall
     paintRoom();
     buildGraph();
+    paintField();
   }
   if (document.fonts) document.fonts.ready.then(() => { layout(); kick(); });
 
@@ -163,9 +170,6 @@ canvas{position:absolute;left:0;top:0;display:block}
       shade(0, y, 0, y + f, x, y, w, f);
       shade(0, y + h, 0, y + h - f, x, y + h - f, w, f);
     }
-    // The bottom of the screen sinks into black, under the color key.
-    const b = H * 0.16;
-    shade(0, H, 0, H - b, 0, H - b, W, b, 'rgba(0,0,0,.9)');
     dirty = true;
   }
 
@@ -239,7 +243,9 @@ canvas{position:absolute;left:0;top:0;display:block}
     const py = Math.max(padTop * 0.8 - ph / 2, Math.min(floorY - ph - 10, hy - ph / 2));
     photo.style.transform = `translate3d(${Math.round(hx - gap - photoW)}px,${Math.round(py)}px,0)`;
     photo.style.opacity = k >= 0 ? shown : 0;
-    key.style.opacity = shown;
+    // The color key leaves as the seed field slides up over it.
+    const leave = blendPx > 0 ? Math.max(0, Math.min(1, (p * span - span + blendPx) / blendPx)) : 0;
+    key.style.opacity = shown * (1 - leave);
     tick.style.left = `${Math.min(1, st.v / D.vmax) * 100}%`;
     mark.style.opacity = 1 - Math.min(1, p / (LEAD * 2));
   }
@@ -288,16 +294,9 @@ canvas{position:absolute;left:0;top:0;display:block}
     const tmax = Math.ceil(T * 10) / 10, vmax = D.vmax;
     const xs = t => m.l + t / tmax * pw, ys = v => m.t + (1 - v / vmax) * ph;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    svg.classList.toggle('drawn', graphDrawn);
     svg.replaceChildren();
     const grad = make('linearGradient', { id: 'speedcolor', gradientUnits: 'userSpaceOnUse', x1: 0, y1: ys(0), x2: 0, y2: ys(vmax) }, make('defs', {}, svg));
     D.ramp.forEach((c, i) => make('stop', { offset: i / (D.ramp.length - 1), 'stop-color': c }, grad));
-    // Faintly behind it all: the seed's shape in every frame, in order, as a grid.
-    const nSeeds = Math.max(...F.map(r => r[SPR])) + 1;
-    if (nSeeds > 0) {
-      const gh = w * Math.ceil(nSeeds / D.seeds.cols) / D.seeds.cols;
-      make('image', { class: 'seeds', href: D.seeds.src, x: 0, y: (m.t + ph / 2 - gh / 2).toFixed(1), width: w, height: gh.toFixed(1) }, svg);
-    }
     for (let v = 0; v <= vmax; v += 2) {
       const y = Math.round(ys(v)) + 0.5;
       make('line', { class: v ? 'grid' : 'axis', x1: m.l, x2: w - m.r, y1: y, y2: y }, svg);
@@ -344,13 +343,31 @@ canvas{position:absolute;left:0;top:0;display:block}
     hit.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') hide(); });
     hit.addEventListener('pointercancel', hide);
   }
+  // Behind the whole section, faintly: the seed's shape in every frame, in
+  // order, repeating, each the size it had in the grid beside the graph.
+  const after = $('after'), field = $('field'), fx = field.getContext('2d');
+  const nSeeds = Math.max(...F.map(r => r[SPR])) + 1;
+  function paintField() {
+    const fw = after.clientWidth, fh = after.clientHeight, fig = svg.parentNode;
+    if (!fw || !fh || nSeeds < 1 || !seeds.naturalWidth) return;
+    const k = Math.min(window.devicePixelRatio || 1, 2);
+    field.width = Math.round(fw * k); field.height = Math.round(fh * k);
+    field.style.width = fw + 'px'; field.style.height = fh + 'px';
+    fx.setTransform(k, 0, 0, k, 0, 0);
+    const c = fig.clientWidth / D.seeds.cols, a = D.seeds.cell;
+    const x0 = fig.offsetLeft % c - c; // cell edges line up with the graph's sides
+    const cols = Math.ceil((fw - x0) / c), rows = Math.ceil(fh / c);
+    for (let r = 0, i = 0; r < rows; r++) for (let q = 0; q < cols; q++, i++) {
+      const j = i % nSeeds;
+      fx.drawImage(seeds, (j % D.seeds.cols) * a, Math.floor(j / D.seeds.cols) * a, a, a, x0 + q * c, r * c, c, c);
+    }
+  }
   // The line draws itself once, the first time the graph comes into view.
   if (!graphDrawn) {
     const io = new IntersectionObserver(es => {
       if (!es.some(e => e.isIntersecting)) return;
       io.disconnect();
       graphDrawn = true;
-      svg.classList.add('drawn');
       if (graphLine) {
         graphLine.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.33,.7,.25,1)';
         graphLine.style.strokeDashoffset = 0;
