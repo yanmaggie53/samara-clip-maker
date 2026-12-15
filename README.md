@@ -11,7 +11,7 @@ Live page: https://yanmaggie53.github.io/samara-clip-maker/
 - **Speed and height.** Speed in m/s and height above the floor in metres, next to the seed.
 - **The seed camera's photo.** The photo taken at that moment. Until there are photos, an empty frame marks where each one goes.
 - **The color key**, at the bottom.
-- **The speed graph**, after the landing: speed against time as a line, in the same colors. Point at it (or touch it) to read a value.
+- **The speed graph**, after the landing: speed against time as a line, in the same colors, over a faint grid of the seed's shape in every frame. Point at it (or touch it) to read a value.
 
 Scrolling moves through time. A steady scroll plays the fall at an even pace, so the seed rushes at first and then drifts as its wings catch.
 

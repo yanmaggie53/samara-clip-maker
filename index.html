@@ -42,6 +42,8 @@ canvas{position:absolute;left:0;top:0;display:block}
 .after .grid{stroke:rgba(255,255,255,.1)}
 .after .axis{stroke:rgba(255,255,255,.34)}
 .after .line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.after .seeds{opacity:0;transition:opacity 1.6s ease}
+.after svg.drawn .seeds{opacity:.13}
 .after .hover{opacity:0;pointer-events:none;transition:opacity .15s}
 .after .hover.on{opacity:1}
 .after .hover line{stroke:rgba(255,255,255,.4)}
@@ -286,9 +288,16 @@ canvas{position:absolute;left:0;top:0;display:block}
     const tmax = Math.ceil(T * 10) / 10, vmax = D.vmax;
     const xs = t => m.l + t / tmax * pw, ys = v => m.t + (1 - v / vmax) * ph;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.classList.toggle('drawn', graphDrawn);
     svg.replaceChildren();
     const grad = make('linearGradient', { id: 'speedcolor', gradientUnits: 'userSpaceOnUse', x1: 0, y1: ys(0), x2: 0, y2: ys(vmax) }, make('defs', {}, svg));
     D.ramp.forEach((c, i) => make('stop', { offset: i / (D.ramp.length - 1), 'stop-color': c }, grad));
+    // Faintly behind it all: the seed's shape in every frame, in order, as a grid.
+    const nSeeds = Math.max(...F.map(r => r[SPR])) + 1;
+    if (nSeeds > 0) {
+      const gh = w * Math.ceil(nSeeds / D.seeds.cols) / D.seeds.cols;
+      make('image', { class: 'seeds', href: D.seeds.src, x: 0, y: (m.t + ph / 2 - gh / 2).toFixed(1), width: w, height: gh.toFixed(1) }, svg);
+    }
     for (let v = 0; v <= vmax; v += 2) {
       const y = Math.round(ys(v)) + 0.5;
       make('line', { class: v ? 'grid' : 'axis', x1: m.l, x2: w - m.r, y1: y, y2: y }, svg);
@@ -341,6 +350,7 @@ canvas{position:absolute;left:0;top:0;display:block}
       if (!es.some(e => e.isIntersecting)) return;
       io.disconnect();
       graphDrawn = true;
+      svg.classList.add('drawn');
       if (graphLine) {
         graphLine.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.33,.7,.25,1)';
         graphLine.style.strokeDashoffset = 0;
