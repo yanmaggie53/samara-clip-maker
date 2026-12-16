@@ -1,16 +1,22 @@
-# Sandbox: photos-only fall vs video fall
+# Sandbox: photos only vs video
 
-A test bench, separate from the live page. `index.html` shows four copies of the site
-side by side, all driven by one scroll and one clock (real seconds after release):
+A test bench, separate from the live page. `index.html` shows four pages side by side, all
+driven by one scroll and one clock (seconds after release):
 
-| Drop | Photos only | Video only |
+| Drop | Photos only (the experiment) | Video only (the control) |
 |---|---|---|
-| A | Test 4 photos (1–50) → `site.html?d=photos4` | IMG_4318.MOV → `site.html?d=video4318` |
-| B | Test 2 photos (51–100) → `site.html?d=photos2` | IMG_4322.MOV → `site.html?d=video4322` |
+| A | Test 4 photos (1–50) → `spin.html?d=photos4` | IMG_4318.MOV → `site.html?d=video4318` |
+| B | Test 2 photos (51–100) → `spin.html?d=photos2` | IMG_4322.MOV → `site.html?d=video4322` |
+
+**Rule: nothing from the videos goes into the photos-only side.** The videos are only the
+answer key. From the photos alone the seed's turn and the photos' timing can be measured;
+its speed, height and path can't, so the photos-only pages show the seed turning, the
+photos and a clock, and no path.
 
 `site.html` is `../index.html` with two changes: the icon paths, and which fall it loads
-(`?d=name` picks `drops/name.js`). Below the four copies, `index.html` puts each drop's
-speed and height curves on the same axes, with the numbers.
+(`?d=name` picks `drops/name.js`). `spin.html` is the photos-only page: the seed seen from
+above, turned to the photos' angle, its turns and spin, and each photo at its time. Below
+the four pages, `index.html` compares each drop's turns and spin with the video's.
 
 Open it from a local server at the repo root, e.g. `python3 -m http.server 8137`, then
 `http://localhost:8137/sandbox/`.
@@ -19,8 +25,9 @@ Open it from a local server at the repo root, e.g. `python3 -m http.server 8137`
 
 - **Test 4 ↔ IMG_4318** (recorded 16:08:34), **Test 2 ↔ IMG_4322** (16:10:40).
 - Each photo folder is one whole drop: still in the hand, spinning down, then lying on the grass.
-- In both the photos and the videos, drop B spins about 1.7× as fast as drop A. The other
-  pairing would turn that around.
+- Drop B spins faster than drop A in both: about 1.9× in the photos (on their own flicker
+  clock; 1.75× as far per photo) and about 1.8× in the videos. The other pairing would turn
+  that around.
 - The last photos of Test 2 face the grated basement window that IMG_4322 lands next to,
   and the photo numbers run in the same order as the videos.
 
@@ -50,89 +57,104 @@ Open it from a local server at the repo root, e.g. `python3 -m http.server 8137`
 
 Result: IMG_4318 falls **2.06 ± 0.03 s** from **12.4 ± 0.5 m**; IMG_4322 **1.86 ± 0.03 s** from
 **12.0 ± 0.5 m** (let go already moving at about 4 m/s). **Neither kept speeding up**: both
-sped up for about the first 1–1.4 s, then held a nearly steady 7–8 m/s (A still creeping
-up slightly, B flat over its last 0.5 s). Spin, from the three-bladed outline frame by
-frame: IMG_4318 about **1.8 turns/s**; IMG_4322 about **3.0 rising to 3.3 turns/s**, the other
-way round.
+sped up for about the first 1–1.4 s, then held a nearly steady 7–8 m/s.
+
+Spin (`videospin.py` → `tools/data/video*/spin.csv`, turns since release): IMG_4318 from
+the three-bladed outline's three-fold angle frame by frame, about **1.75 turns/s** (1.85 easing
+to 1.75 before the slow-motion ramp), **3.6 turns** in the fall (3.5–3.7: the last ~0.17 s is
+filled in at the late rate). IMG_4322 from the same angle for the first 0.2 s, then by counting
+a third of a turn each time the outline shows the same shape (a second frame-by-frame log
+loses a third of a turn behind a bright lamp), about **3.1 rising to 3.2 turns/s**, **5.6 turns**.
+The two drops spin opposite ways. Inside the slow-motion ramp both videos seem to slow their
+spin, which more likely means the ramp's frame timing is off, so spin rates are taken only up
+to the ramp (1.61 s and 1.70 s); turn counts don't depend on the timing.
 
 ## Photos only (the experiment)
 
-`imagesfall.py video_frames.csv x_release release landing hidden dt out`,
-`constd.py A|B H0 out.csv` (video heights),
-`photospin.py frames.csv release hidden dt p0 p1 h0 step0 step1 out.csv`.
-`tools/rebuild.sh` runs every step for all four falls.
+`photosonly.py` reads `tools/photos_only.json`, the numbers measured from the photos alone
+(each re-checked independently on 2026-12-16), and writes `drops/photos*.js` and
+`tools/data/photos*/spin_only.json`, `spin.csv`.
 
-- **Hidden frames**: 13 of the 100 files hold two or three complete JPEGs back to back
-  (the camera missed an end-of-frame signal). Viewers show only the first. In the falls:
-  Test 4 files 18, 27, 31; Test 2 files 82, 86, 88 (three). They are real, separate
-  exposures, but the scene has turned only 10–50° from the file's first frame (a full
-  photo step is ~109° in Test 2), so they come a fraction of an interval later. Time is
-  counted per photo file (`HIDTIME=0`, the default; `HIDTIME=1` counts each as a full step).
-- **Release and landing** read off the photos: Test 4 between photos 10 and 11, first
-  impact between 32 and 33 (22 photo intervals). Test 2: 72/73 → 92/93 (20 intervals).
-  About ±1 photo at each end. Test 2 was first read as released at 62/63, but photos
-  63–72 were taken while the seed was still in the hand: IMG_4322 shows it re-gripped,
-  turned and hung from one blade tip for ~0.5 s (frames ~581–642) before it is let go.
-  Photos 63–69 pan and nod from the same high viewpoint and never face the wall; 70–72
-  can't be placed from their content alone. Release at 72.5 (range ~70–73.5) is where
-  the photo spin, the photo spacing and the wall lamp seen in photo 78 all agree.
-- **Time between photos**: not stored in the photos, and not even. Each drop's photos are
-  spread over that drop's own video fall time (`TIMING=own` in `rebuild.sh`, the default),
-  so fall time and average speed match by design and are not part of the test. Both
-  come out the same: A 0.094 s, B 0.093 s per photo. `TIMING=shared` fits one value to
-  both videos instead.
-- **Spin**: the big dark building comes back into view every 3.3 photos in Test 2 (about
-  109° per photo; slower look-alike rates, such as a wall on both sides, are ruled out by
-  the open-sky photos beside each wall photo) and every ~5.7 in Test 4 (about 63°). The
-  drawn seed is turned to that angle photo by photo.
-- **Release height**: what the video measured. The photos can't see height.
-- **Speeds** from physics: gravity plus air drag, with the drag set so the seed falls that
-  height in the fall time.
-- **Path**: straight down from the release point. The photos can't see sideways drift.
+- **Release and landing.** Test 4: between photos 10 and 11 (10.3–11.5; 10 is the last from
+  the same high spot, 11 is smeared by a big turn), landing during 33 (its first-read rows
+  still show straight spin streaks, its later rows loop). Test 2: about 67.5 (67.3–69.0).
+  Photos 63–67 are slow pans of 20–40° from the same high spot; from 68 the turn during each
+  exposure grows, and by 70–73 the seed already turns a full ~112° per photo next to the wall.
+  A later release (70.5–71.5) rests only on a weak count comparison with Test 4. Landing
+  about 92.8 (92.5–93; 93 is smeared by the jolt).
+- **Turn between photos.** The close brick wall's edge comes back into view regularly: in
+  Test 4 it moves 1087.5° (three turns) from photo 15 to 32, **64° per photo**; in Test 2
+  **about 112° per photo** (108–115 from two ways of counting). This takes the seed to turn
+  less than half a turn between photos (see the assumptions).
+- **Direction.** 13 photo files hold two or three frames back to back (viewers show only the
+  first). The extra frames are taken about a third of a photo's turn later, so they show which
+  way the scene moves: Test 4 clockwise seen from above, Test 2 counter-clockwise.
+- **Spin, from street-light flicker.** Sodium and warm lamps flicker 120 times a second (US
+  60 Hz mains). In a spinning photo a lamp's streak breaks into dashes, one per flicker:
+  about 97–100 px apart at the image centre in Test 2 (photos 88, 90, 91), about 49–53 px in
+  Test 4 (a warm street light in 29 and a red light in 23). Dash spacing ÷ focal length = the
+  turn per 1/120 s. **Test 4 about 1.6 turns/s** (1.3–1.8), **Test 2 about 3.0** (2.6–3.4).
+- **Clock.** Time between photos = turn between photos ÷ spin: **0.114 s** (Test 4) and
+  **0.102 s** (Test 2). Fall time = photos from release to landing × that. The real spacing
+  is uneven (single steps in Test 4 range from about 38° to 137°); the photos are spread evenly.
+- **Spin-up** (a modelling choice). The turn per photo is taken to build up evenly from
+  release to the photo from which it is taken as steady: 12 in Test 4 (12–13), 70 in Test 2.
+  Nodding arcs from the release continue to 12 and 72.
+- **Outside assumptions**, none from the videos:
+  - 120 Hz flicker, including Test 4's red light in photo 23 (its dashes match the street
+    light's in photo 29);
+  - the lens's published field of view (66° diagonal → focal length 620 px, 570–680; the
+    photos alone give about 590, 520–710);
+  - under half a turn between photos (weakly supported by the extra frames: one sensor frame
+    is about a third of a photo's turn in both drops; one extra turn would make every time
+    4–7× longer);
+  - a steady spin, so changing turns per photo mean changing gaps between photos;
+  - the camera's image is not mirrored (only decides clockwise vs counter-clockwise).
+- **Ranges.** The ranges stack the flicker readings, lens range, camera tilt (Test 4's lights
+  sit well below the centre row while the camera points up 11–15°, which stretches the dashes
+  by up to ~6%), the whole-fall and local turn per photo around the flicker photos (Test 4
+  59–68°, Test 2 111–122°), and the release and landing ranges. They are outer ranges.
+- **Not measurable from these photos:** speed, height and sideways drift. Taken at face
+  value, the unsmeared brick lines cap the descent at about 0.5 m/s, only about 1.3 m over
+  the photos' own 2.6 s fall, yet the view goes from a high spot over nearby roofs to lawn;
+  the test conflicts with the photos' own clock (exposure and brick size unknown), so it gives
+  no speed. The scene is too far for parallax, and distant lights rising in the frame look the
+  same as a slow tilt.
 
 ## How close (from `compare.py`)
 
 | | Drop A (Test 4 · 4318) | Drop B (Test 2 · 4322) |
 |---|---|---|
-| Fall time, average speed | same by design (2.06 s, 6.0 m/s) | same by design (1.86 s, 6.5 m/s) |
-| Speed, last 0.1 s, photos vs video | 8.3 vs 7.2 m/s | 9.8 vs 7.6 m/s |
-| Typical speed gap (RMS) | 0.4 m/s | 1.8 m/s |
-| Biggest height gap | 0.2 m | 1.4 m |
-| Spin (not fitted: a real check) | 1.9 vs 1.8 turns/s | 3.3 vs 3.0–3.3 turns/s |
+| Direction | A and B opposite: agrees | A and B opposite: agrees |
+| Spin late in the fall, photos vs video | 1.6 (1.3–1.8) vs 1.7 turns/s (−10%) | 3.0 (2.6–3.4) vs 3.2 turns/s (−5%) |
+| Turns in the fall | 3.9 (3.7–3.9) vs 3.6 | 7.5 (6.9–7.8) vs 5.6 |
+| Fall time | 2.56 (2.0–3.3) vs 2.06 s (+24%) | 2.59 (2.1–3.3) vs 1.86 s (+39%) |
+| Speed, height, path | not in the photos | not in the photos |
 
-Both spins pass: the photos alone give each drop's spin to within ~5% of its video, and
-both cameras come out at the same ~0.094 s per photo. Drop A's speed curve passes too.
-Drop B's doesn't: it was let go already moving (~4–5 m/s, a flick of the hand), which
-the photos can't see, so the from-rest curve lands too fast.
+- **Spin and direction pass.** The photos alone give each drop's spin within 5–10% of the
+  video's over the same part of the fall (photos placed by fraction of the fall), inside the
+  photos' range, and the two drops turn opposite ways, as in the videos.
+- **Fall time doesn't.** It is turns ÷ spin, so extra turns in the photo count and a low spin
+  both become extra time. Drop A: 0.3 extra turns and a 10% low spin. Drop B: the photos hold
+  7.5 turns from 67.5, and about 7.0 ± 0.3 even from photo 70 on, against 5.6 in the video.
+  A later release can't close that: even at 72 the photos still hold about 6.5 turns. So
+  either the photo turn count, the photo clock or the video count is off, and the photos
+  can't say which. The video's B fall time sits below even the photos' outer range.
+- A `millis()` stamp saved with each photo would give the clock directly.
 
-Why drop B's spin was off before (checked 2026-12-16): the release had been read 10
-photos too early (62.5 instead of 72.5), so the "fall" included ~1 s of the seed being
-handled above the person's head, and the 4 hidden frames were counted as full time
-steps. That squeezed 34 "frames" into 1.86 s (0.055 s each) and made the spin 5 turns/s.
-Independent of any timing, photos 70–93 hold 7.0 ± 0.3 turns against ~5.9 in the video's
-whole fall, so photos 70–72 also come before the release. The video spin (3.2 turns/s)
-was re-counted by eye from the blade outline in two separate checks, and the same
-method gives 1.75 turns/s on drop A.
+An earlier version of this sandbox borrowed each video's fall time and release height to
+build a photos-only path and speed curve (`imagesfall.py`, `photospin.py`,
+`sandboxdata.py` for photos; kept for the record). That made fall time and average speed
+match by design, so it was not a test; it has been replaced by the version above.
 
-**What the photos can and can't measure** (checked 2026-12-16):
-- They give the turn per photo, the release and the landing, and the tumbling at release
-  and impact (and drop B's nodding while it was handled before release).
-- They can't give height, speed or sideways drift. Distant lights rise in the frame as
-  drop B falls, but a slow tilt would look the same, and the scene is too far for parallax.
-- The camera's frames are **not evenly spaced**. In drop A the turn between photos varies
-  from about 22° to 94° while the video shows a steady spin, so the gaps between photos
-  vary roughly from 0.04 to 0.15 s. On average both drops run at about 0.094 s per photo
-  file.
-- So the photos-only speed curve is a physics model (gravity plus drag from rest), and
-  its time scale needs a clock. A `millis()` stamp saved with each photo would fix it.
-
-All numbers are estimates: heights ±0.5 m, video times ±0.03 s, photo events ±1 photo.
+All numbers are estimates: video heights ±0.5 m, video times ±0.03 s, photo events ±1 photo
+(Test 2's release possibly up to +4).
 
 ## Files
 
-- `drops/*.js`: the four falls, in the live page's data format; `drops/compare.js`: the curves and numbers for the results section.
-- `drops/*-trail.png`, `*-seed.png`, `room*.jpg`: pictures for the page.
+- `drops/video*.js`: the two video falls, in the live page's data format; `drops/photos*.js`: the photos-only turn and timing; `drops/compare.js`: the curves and numbers for the results section.
+- `drops/video*-trail.png`, `video*-seed.png`, `room*.jpg`: pictures for the video pages.
 - `photos/test4`, `photos/test2`: the camera's photos.
-- `tools/`: the scripts above (`rebuild.sh` runs them all), plus `probe.swift` (video facts), `vstats.swift` (per-frame
+- `tools/`: the scripts above (`rebuild.sh` reruns the page data from the measurements in the work folder `S`, including the video spin logs in `S/wf/video-spin` and `S/wf3/video-hold`; the measuring steps themselves are run by hand), plus `probe.swift` (video facts), `vstats.swift` (per-frame
   shake), `sheet.swift` / `vsheet.swift` (contact sheets). `tools/data/` holds each step's output.
 - Source videos: `~/Downloads/IMG_4318.MOV`, `IMG_4322.MOV` (not copied here: 30+ MB each).

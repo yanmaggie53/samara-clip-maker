@@ -1,0 +1,66 @@
+{
+ "release_photo": 10.5,
+ "landing_photo": 33.0,
+ "spin_photo": 12,
+ "photos_in_fall": 22.5,
+ "turn_per_photo_deg": 64.0,
+ "spin_rps": 1.563,
+ "spin_rps_range": [
+  1.29,
+  1.76
+ ],
+ "dt": 0.1137,
+ "dt_range": [
+  0.093,
+  0.146
+ ],
+ "fall_s": 2.559,
+ "fall_range_s": [
+  1.99,
+  3.31
+ ],
+ "turns": 3.87,
+ "turns_range": [
+  3.73,
+  3.91
+ ],
+ "release_range": [
+  10.3,
+  11.5
+ ],
+ "landing_range": [
+  32.9,
+  33.0
+ ],
+ "direction": "clockwise seen from above",
+ "flicker": [
+  {
+   "photo": "29",
+   "light": "warm street light",
+   "px_per_cycle": 52.5,
+   "note": "54-55 px raw, even dips about half deep; 51-54 at the image centre (dips, peaks, autocorrelation)"
+  },
+  {
+   "photo": "23",
+   "light": "red light",
+   "px_per_cycle": 49.0,
+   "note": "48-50 px"
+  }
+ ],
+ "focal_px": 620,
+ "extra_frames": [
+  18,
+  27,
+  31
+ ],
+ "notes": {
+  "release_note": "Photos 1-10 are taken from the same high spot (same tree, smokestack and lit building); 11 is the first photo smeared across the whole frame by a large rotation.",
+  "landing_note": "Impact during photo 33: its first-read (bottom) rows still show straight spin streaks, its later rows loop; 34 is chaotic and 35 on rock on the ground.",
+  "spin_note": "11-12 still show release arcs (nodding). Modelling choice: the turn per photo is taken as steady from 12 (12-13), consistent with about 65 deg per photo from 12 to 15 and with the spin starting within about 2 photos of release.",
+  "turn_note": "The close brick wall's edge sits at 126.7 deg in photo 15 and 1214.2 deg in photo 32: 1087.5 deg (three turns) over 17 photos.",
+  "direction_note": "Between a file's first frame and its extra frame (18, 27, 31) the scene moves left, and the wall enters on the right and leaves on the left.",
+  "extra_frames_note": "Real separate exposures, but the scene has turned only about 15-28 deg since the file's first frame (about a third of a photo's turn), so time is counted per photo file.",
+  "turn_local_note": "Around the flicker photos (23, 29) the wall-edge headings give 68 deg per photo from 24 to 29 and 59 from 20 to 32.",
+  "px_scale_note": "These lights sit about a third of the frame below the centre row while drop A's camera points up about 11-15 deg, which stretches the dashes by about 4-6%; not corrected, carried in the range."
+ }
+}

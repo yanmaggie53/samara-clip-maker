@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Samara · photos only</title>
+<meta name="description" content="One fall of a maple-seed camera, rebuilt from its own photos alone: how it turned, and about how often it took a photo.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/* The photos-only fall: no path and no speed (the photos can't measure them), only the turn and the photos' timing. */
+:root{--bg:#000;--ink:#f1f1ef;--mute:#8d8d89;--hair:rgba(255,255,255,.16);--f:"Archivo","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:15px/1.35 var(--f);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.fall{position:relative;height:700vh}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+canvas{position:absolute;left:0;top:0;display:block}
+.mark{position:absolute;left:calc(18px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));font-stretch:62%;font-weight:700;font-size:18px;letter-spacing:.01em}
+.read{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
+.read .v{font-stretch:66%;font-weight:600;font-size:42px;line-height:1;letter-spacing:-.01em}
+.read .u{font-size:13px;color:var(--mute);margin-left:4px}
+.read .h{margin-top:7px;font-size:13px;color:var(--mute)}
+.read .h b{font-weight:500;color:var(--ink)}
+.shot{position:absolute;left:50%;transform:translateX(-50%)}
+.photo{aspect-ratio:4/3;border:1px solid var(--hair);background:#000;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.shot p{margin-top:6px;font-size:12px;color:var(--mute);text-align:center}
+.none{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--mute)}
+.after{position:relative;min-height:100vh;display:grid;place-items:center;padding:56px 20px}
+.after figure{width:100%;max-width:640px}
+.after figcaption{font-size:12px;color:var(--mute);margin-bottom:8px}
+.after svg{display:block;width:100%;height:auto;overflow:visible}
+.after text{font-family:var(--f);font-size:11px;fill:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body>
+<section class="fall" id="fallsec">
+  <div class="stage" id="stage">
+    <canvas id="spin" aria-hidden="true"></canvas>
+    <div class="mark">samara</div>
+    <div class="read" id="read" aria-hidden="true"><span class="v" id="turns">0.0</span><span class="u">turns</span><div class="h"><b id="rate">0.0</b> turns a second</div></div>
+    <div class="shot" id="shot"><div class="photo" id="photo"></div><p id="pnum"></p></div>
+    <p class="none">speed, height and path: not in the photos</p>
+    <p class="sr" id="summary"></p>
+  </div>
+</section>
+<section class="after">
+  <figure>
+    <figcaption>turns since release<span class="sr" id="gsum"></span></figcaption>
+    <svg id="graph" aria-hidden="true"></svg>
+  </figure>
+</section>
+<!-- Sandbox page for a photos-only drop (?d=photos4 or photos2, from drops/); the video drops use site.html. -->
+<script>document.write('<script src="drops/' + ((new URLSearchParams(location.search).get('d') || '').replace(/[^a-z0-9-]/g, '') || 'photos4') + '.js"><\/script>');</script>
+<script>
+(() => {
+  const D = window.SAMARA_DROP;
+  if (!D) return;
+  const F = D.frames, N = F.length, T = F[N - 1][0], I = D.info;
+  const LEAD = 0.04, TAIL = 0.08; // as the site: bits of scroll before release and after landing
+  const FOV = 2 * Math.atan(320 / I.focal_px); // the camera's horizontal view
+  const $ = id => document.getElementById(id);
+  const sec = $('fallsec'), stage = $('stage'), cv = $('spin'), ctx = cv.getContext('2d');
+  const read = $('read'), shot = $('shot'), photo = $('photo');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('summary').textContent = `${D.name}: rebuilt from the camera's own photos. It turned ${I.direction}, ` +
+    `${I.turns.toFixed(1)} turns in ${T.toFixed(1)} s, about ${I.spin_rps.toFixed(1)} turns a second, one photo every ${I.dt.toFixed(2)} s.`;
+
+  let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, R = 40, span = 1, dirty = true;
+  function layout() {
+    W = stage.clientWidth || innerWidth; H = stage.clientHeight || innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    R = Math.min(W * 0.27, H * 0.13);
+    cx = W / 2; cy = Math.max(90, H * 0.08) + R * 1.45;
+    read.style.top = cy + R * 1.5 + 'px';
+    const top = cy + R * 1.5 + 86;
+    const pw = Math.max(120, Math.min(W - 48, 320, (H - top - 76) * 4 / 3));
+    shot.style.width = pw + 'px';
+    shot.style.top = top + 'px';
+    span = Math.max(1, sec.offsetHeight - H);
+    buildGraph();
+    dirty = true;
+  }
+  if (document.fonts) document.fonts.ready.then(() => { layout(); kick(); });
+
+  function at(t, k) {
+    if (t <= 0) return F[0][k];
+    if (t >= T) return F[N - 1][k];
+    const i = Math.min(N - 2, Math.floor(t * 60));
+    const a = F[i], b = F[i + 1], u = (t - a[0]) / (b[0] - a[0]);
+    return a[k] + (b[k] - a[k]) * u;
+  }
+
+  // The seed seen from above: three blades round a hub, and the camera's view as a faint wedge.
+  function seed(angle) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle * Math.PI / 180);
+    ctx.fillStyle = 'rgba(255,255,255,.045)'; ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R * 1.42, -Math.PI / 2 - FOV / 2, -Math.PI / 2 + FOV / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(238,241,245,.92)';
+    for (let b = 0; b < 3; b++) {
+      ctx.save();
+      ctx.rotate(b * 2 * Math.PI / 3 + Math.PI / 3);
+      ctx.beginPath(); ctx.ellipse(0, -R * 0.56, R * 0.17, R * 0.44, 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(0, -R * 0.08, R * 0.06, 0, Math.PI * 2); ctx.fill(); // the lens
+    ctx.restore();
+  }
+
+  let shown = -2;
+  function showPhoto(k) {
+    if (k === shown) return;
+    shown = k;
+    const p = D.photos[k];
+    if (!p) { photo.replaceChildren(); $('pnum').textContent = ''; return; }
+    const img = new Image();
+    img.alt = p.before ? `The seed camera's photo ${p.n}, just before release` : `The seed camera's photo ${p.n}, about ${p.t.toFixed(2)} s into the fall`;
+    img.src = p.src;
+    photo.replaceChildren(img);
+    $('pnum').textContent = `photo ${p.n}`;
+  }
+
+  function draw(t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    seed(at(t, 1));
+    $('turns').textContent = at(t, 2).toFixed(1);
+    $('rate').textContent = at(t, 3).toFixed(1);
+    let k = -1;
+    for (let i = 0; i < D.photos.length; i++) if (D.photos[i].t <= t + 1e-6) k = i;
+    showPhoto(k);
+  }
+
+  function goal() {
+    const p = Math.min(1, Math.max(0, (scrollY - sec.offsetTop) / span));
+    return Math.min(1, Math.max(0, (p - LEAD) / (1 - LEAD - TAIL))) * T;
+  }
+  let now = null, last = 0, raf = 0, drawn = -1;
+  function frame(ms) {
+    raf = 0;
+    const g = goal();
+    if (now === null || reduce) now = g;
+    else now += (g - now) * (1 - Math.exp(-Math.min(64, ms - last) / 70));
+    last = ms;
+    if (Math.abs(g - now) < 1e-4) now = g;
+    if (dirty || now !== drawn) { draw(now); drawn = now; dirty = false; }
+    if (now !== g) raf = requestAnimationFrame(frame);
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(ms => { last = ms - 16; frame(ms); }); }
+
+  // After landing: turns since release over time, plain.
+  const NS = 'http://www.w3.org/2000/svg', svg = $('graph');
+  const make = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  let gw = 0;
+  function buildGraph() {
+    const w = Math.round(svg.parentNode.clientWidth);
+    if (!w || w === gw) return;
+    gw = w;
+    const h = Math.round(Math.max(220, Math.min(320, w * 0.66))), m = { l: 28, r: 24, t: 12, b: 30 };
+    const pw = w - m.l - m.r, ph = h - m.t - m.b;
+    const tmax = Math.ceil(T * 2) / 2, ymax = Math.ceil(F[N - 1][2]);
+    const xs = t => m.l + t / tmax * pw, ys = v => m.t + (1 - v / ymax) * ph;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.replaceChildren();
+    const step = ymax > 5 ? 2 : 1;
+    for (let v = 0; v <= ymax; v += step) {
+      const y = Math.round(ys(v)) + 0.5;
+      make('line', { x1: m.l, x2: w - m.r, y1: y, y2: y, stroke: v ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.34)' }, svg);
+      make('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end' }, svg).textContent = v;
+    }
+    for (let t = 0; t <= tmax + 1e-9; t += 0.5) {
+      const x = Math.round(xs(t)) + 0.5;
+      make('line', { x1: x, x2: x, y1: ys(0), y2: ys(0) + 5, stroke: 'rgba(255,255,255,.34)' }, svg);
+      make('text', { x, y: ys(0) + 19, 'text-anchor': 'middle' }, svg).textContent = t ? t.toFixed(1) : '0';
+    }
+    make('text', { x: w - m.r, y: ys(0) + 19, 'text-anchor': 'start', dx: 12 }, svg).textContent = 's';
+    make('path', { d: F.map((r, i) => `${i ? 'L' : 'M'}${xs(r[0]).toFixed(1)} ${ys(r[2]).toFixed(1)}`).join(''), fill: 'none', stroke: '#f1f1ef', 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    const marks = [];
+    for (let t = 0.5; t < T; t += 0.5) marks.push(`${at(t, 2).toFixed(1)} at ${t.toFixed(1)} s`);
+    $('gsum').textContent = `: ${marks.join(', ')}, and ${F[N - 1][2].toFixed(1)} at landing, ${T.toFixed(2)} s. A tick on the time axis marks each photo.`;
+    for (const p of D.photos) if (p.t > 0) make('line', { x1: xs(p.t), x2: xs(p.t), y1: ys(0) - 4, y2: ys(0), stroke: 'rgba(255,255,255,.5)' }, svg);
+  }
+
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', () => { layout(); kick(); });
+  layout();
+  kick();
+})();
+</script>
+</body>
+</html>

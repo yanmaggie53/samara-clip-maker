@@ -36,7 +36,7 @@ figure figcaption i{display:inline-block;width:14px;height:2px;border-radius:1px
 .drop h3{font-size:15px;font-weight:600;margin-bottom:12px}
 .drop h3 span{color:var(--mute);font-weight:400}
 .grid3{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;align-items:start}
-.grid3>.t{grid-column:1/-1;max-width:640px}
+.grid3>.t{grid-column:1/-1;max-width:760px}
 @media (max-width:760px){.grid3{grid-template-columns:1fr}}
 table.m{border-collapse:collapse;width:100%;font-size:13px}
 table.m th,table.m td{text-align:right;padding:5px 0 5px 10px;border-bottom:1px solid var(--grid);font-weight:400}
@@ -64,7 +64,7 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
 </head>
 <body>
 <header class="top">
-  <h1>samara</h1><span class="sub">sandbox · the fall rebuilt from the seed camera's photos alone, next to the video of it</span>
+  <h1>samara</h1><span class="sub">sandbox · how the seed turned, and how often it took a photo, from its own photos alone, next to the video of the same drop</span>
   <span class="clock"><b id="clock">0.00</b> s after release</span>
 </header>
 
@@ -74,14 +74,14 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
       <div class="pair">
         <h2>Drop A <span>· Test 4 photos + IMG_4318</span></h2>
         <div class="cols">
-          <figure><figcaption><i style="background:var(--photos)"></i>photos only</figcaption><div class="frame"><iframe src="site.html?d=photos4" title="Drop A rebuilt from the photos"></iframe></div></figure>
+          <figure><figcaption><i style="background:var(--photos)"></i>photos only: turn and timing</figcaption><div class="frame"><iframe src="spin.html?d=photos4" title="Drop A: turn and timing from the photos alone"></iframe></div></figure>
           <figure><figcaption><i style="background:var(--video)"></i>video only</figcaption><div class="frame"><iframe src="site.html?d=video4318" title="Drop A measured from the video"></iframe></div></figure>
         </div>
       </div>
       <div class="pair">
         <h2>Drop B <span>· Test 2 photos + IMG_4322</span></h2>
         <div class="cols">
-          <figure><figcaption><i style="background:var(--photos)"></i>photos only</figcaption><div class="frame"><iframe src="site.html?d=photos2" title="Drop B rebuilt from the photos"></iframe></div></figure>
+          <figure><figcaption><i style="background:var(--photos)"></i>photos only: turn and timing</figcaption><div class="frame"><iframe src="spin.html?d=photos2" title="Drop B: turn and timing from the photos alone"></iframe></div></figure>
           <figure><figcaption><i style="background:var(--video)"></i>video only</figcaption><div class="frame"><iframe src="site.html?d=video4322" title="Drop B measured from the video"></iframe></div></figure>
         </div>
       </div>
@@ -91,28 +91,27 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
 
 <section class="results" id="results">
   <h2>How close the photos get</h2>
-  <p>Each drop's photos-only fall against the video measurement of the same drop. The photos give the moment of release, the moment of landing, how far the seed turns between photos and the camera's view between them. Two numbers come from each drop's video: how long the fall took and the release height. Everything else, including the spin, comes from the photos and from physics.</p>
+  <p>Each drop rebuilt from the seed camera's photos alone, against the video of the same drop. Nothing on the photos side comes from the videos; they are only the answer key. The photos give how the seed turned and, through the flicker of street lights caught in them, an average time between photos and from it an estimate of the fall time (each photo placed evenly). They can't give speed, height or the path, so those rows show only the video. Numbers in brackets are the outer range the photos allow.</p>
   <div id="drops"></div>
   <div class="how">
     <div>
       <h3>Photos only</h3>
       <ul>
-        <li>Release and landing read off the photos: just after the last photo still in the hand, just before the first photo lying on the grass. In Test 2 the seed was turned in the hand for about ten photos before it was let go (the video shows the same), so its fall starts at photo 73.</li>
-        <li>Some photo files hold two or three frames back to back; viewers show only the first. The extra frames are real but come a fraction of a photo interval later, so time is counted per photo file.</li>
-        <li>Time between photos: not stored in the photos, and not even (the turn between photos varies while the real spin is steady). Each drop's photos are spread over that drop's video fall time, so fall time and average speed match by design; they are not part of the test. Both drops come out at about 0.094 s per photo.</li>
-        <li>Spin: the dark building comes back into view every few photos, which gives the turn per photo. Turns per second = turn per photo ÷ time between photos.</li>
-        <li>Release height: what the video measured. The photos can't see height.</li>
-        <li>Speeds from physics: gravity, with air drag set so the seed falls that height in that time.</li>
-        <li>The path goes straight down from the release point: the photos can't see sideways drift. The seed's shape is drawn, turned to the angle the photos give.</li>
+        <li>Release and landing: the last photo from the same high spot, and the jolt of hitting the ground. In Test 2, photos 63–67 are slow pans from the same high spot and the spin builds from 68; by 70–73 it already turns a full ~112° per photo next to the wall. A later release (70.5–71.5) rests only on a weak count comparison with Test 4.</li>
+        <li>Turn between photos: the brick wall's edge comes back into view every 5.6 photos in Test 4 and every 3.2 in Test 2 (64° and about 112° per photo), taking the seed to turn less than half a turn between photos. Direction: which way the scene moves between a file's first frame and its extra frames (clockwise or counter-clockwise assumes the image isn't mirrored).</li>
+        <li>Spin: street lights flicker 120 times a second (US mains), so a light's streak in a spinning photo breaks into dashes. Dash spacing ÷ the lens's focal length (620 px, from its published field of view) gives the turn per 1/120 s. Test 4 also uses a red light (photo 23), taken as mains-lit because its dashes match the street light's in photo 29.</li>
+        <li>Clock: time between photos = turn between photos ÷ spin. Fall time = photos from release to landing × that. The real spacing is uneven; the photos are spread evenly. The spin was measured late in the fall, so it is compared with the video's spin over the same part of the fall.</li>
+        <li>Some photo files hold two or three frames back to back; viewers show only the first. They are real exposures about a third of a photo's turn later, so time is counted per photo file.</li>
+        <li>Speed and height: no route works from these photos. Taken at face value, the unsmeared brick lines cap the descent at about 0.5 m/s, about 1.3 m over the photos' own 2.6 s fall, yet the view goes from a high spot over nearby roofs to lawn; the test conflicts with the photos' own clock, so it gives no speed. Path: the photos can't see sideways movement. The drawn seed is turned to the photos' angle; it isn't placed anywhere.</li>
       </ul>
     </div>
     <div>
       <h3>Video only</h3>
       <ul>
         <li>The seed tracked in every frame, steadied against hand shake, from the moment it leaves the hand.</li>
-        <li>The clips are iPhone slow motion: 4× slower through the fall (checked against the sound's pitch), ramping back to normal speed in the last ~0.2 s. Times are converted to real seconds.</li>
+        <li>The clips are iPhone slow motion: 4× slower through the fall (checked against the sound's pitch), ramping back to normal speed near the end (the last ~0.2–0.5 s). Times are converted to real seconds; inside the ramp the timing is less certain, so spin rates stop where it starts.</li>
         <li>Height from the angle at which the phone sees the seed. The seed's own size shows it stayed about the same distance from the phone, and that distance is fixed by the release height (12.4 m and 12.0 m, from the landing's height counted in brick courses) and the landing. Heights ±0.5 m.</li>
-        <li>Spin from the three-bladed outline, frame by frame.</li>
+        <li>Spin from the three-bladed outline: its three-fold angle frame by frame, and a third of a turn each time the same shape comes back. The last moments before landing are filled in at the late spin rate (about 0.17 s in IMG_4318, ±0.1 turns).</li>
       </ul>
     </div>
   </div>
@@ -199,6 +198,7 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
   const NS = 'http://www.w3.org/2000/svg';
   const make = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
   const sign = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x);
+  const sgn = (x, d) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
   const interp = (S, t, k) => {
     if (t <= S[0][0]) return S[0][k];
     if (t >= S[S.length - 1][0]) return S[S.length - 1][k];
@@ -225,6 +225,7 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
       make('text', { x, y: ys(0) + 17, 'text-anchor': 'middle' }, svg).textContent = t ? t.toFixed(1) : '0';
     }
     make('text', { x: W - m.r, y: ys(0) + 17, 'text-anchor': 'start', dx: 6 }, svg).textContent = 's';
+    D = { video: D.video.filter(r => r[k] != null), photos: D.photos.filter(r => r[k] != null) };
     const line = (S, col) => make('path', { d: S.map((r, i) => `${i ? 'L' : 'M'}${xs(r[0]).toFixed(1)} ${ys(r[k]).toFixed(1)}`).join(''), fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
     line(D.video, 'var(--video)'); line(D.photos, 'var(--photos)');
     // end dots, and names at the ends when they sit apart
@@ -245,11 +246,12 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
     const show = ev => {
       const b = svg.getBoundingClientRect();
       const t = Math.max(0, Math.min(tmax, ((ev.clientX - b.left) * W / b.width - m.l) / pw * tmax));
-      const vv = interp(D.video, t, k), vp = interp(D.photos, t, k), x = xs(t);
+      const x = xs(t), vend = D.video[D.video.length - 1][0], vv = interp(D.video, t, k), vp = interp(D.photos, t, k);
+      const vtxt = t > vend + 1e-6 ? (k === 2 ? 'video (ramp: not shown)' : `video ${vv.toFixed(1)} ${unit} (landed)`) : `video ${vv.toFixed(1)} ${unit}`;
       hl.setAttribute('x1', x); hl.setAttribute('x2', x);
       dv.setAttribute('cx', x); dv.setAttribute('cy', ys(vv)); dp.setAttribute('cx', x); dp.setAttribute('cy', ys(vp));
       hv.setAttribute('opacity', 1);
-      tip.innerHTML = `<div style="color:var(--mute)">${t.toFixed(2)} s</div><div><i style="background:var(--video)"></i>video ${vv.toFixed(1)} ${unit}</div><div><i style="background:var(--photos)"></i>photos ${vp.toFixed(1)} ${unit}</div>`;
+      tip.innerHTML = `<div style="color:var(--mute)">${t.toFixed(2)} s</div><div><i style="background:var(--video)"></i>${vtxt}</div><div><i style="background:var(--photos)"></i>photos ${vp.toFixed(1)} ${unit}</div>`;
       const px = x * b.width / W, py = Math.min(ys(vv), ys(vp)) * b.height / H;
       tip.style.left = Math.min(b.width - 130, px + 12) + 'px'; tip.style.top = Math.max(0, py - 10) + 18 + 'px';
       tip.classList.add('on');
@@ -259,35 +261,39 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
     hit.addEventListener('pointerleave', hide); hit.addEventListener('pointercancel', hide);
   }
   const avg = a => (a[0] + a[1]) / 2;
-  const spin = a => a[0] === a[1] ? `${a[0].toFixed(1)} turns/s` : `${a[0].toFixed(1)} → ${a[1].toFixed(1)} turns/s`;
-  const last = S => { const T = S[S.length - 1][0], w = S.filter(r => r[0] >= T - 0.1); return w.reduce((a, r) => a + r[2], 0) / w.length; };
+  const pct = x => `${sign(x)}%`;
+  const rng = (a, d) => `<span style="color:var(--mute)">(${a[0].toFixed(d)}–${a[1].toFixed(d)})</span>`;
+  const none = '<span style="color:var(--mute)">not in the photos</span>';
   for (const D of window.SAMARA_COMPARE || []) {
     const M = D.m, sec = document.createElement('div'); sec.className = 'drop';
+    const fp = M.flicker_photos.join(', ').replace(/, (\d+)$/, ' and $1');
+    const alt = M.release_alt ? ` A later release (${M.release_alt[0]}–${M.release_alt[1]}, weakly supported) would give ${M.turns_alt[0].toFixed(1)}–${M.turns_alt[1].toFixed(1)} turns and ${M.fall_alt[0].toFixed(2)}–${M.fall_alt[1].toFixed(2)} s.` : '';
     sec.innerHTML = `<h3>Drop ${D.key} <span>· ${D.title}</span></h3>
       <div class="grid3">
         <div class="t">
           <table class="m"><thead><tr><th></th><th>photos only</th><th>video</th><th>gap</th></tr></thead><tbody>
-            <tr><td>Fall time</td><td>${M.fall_photos.toFixed(2)} s</td><td>${M.fall_video.toFixed(2)} s</td><td class="d">${M.timing === 'own' ? 'same by design' : `${sign(M.fall_diff)} s (${sign(M.fall_diff_pct)}%)`}</td></tr>
-            <tr><td>Average speed</td><td>${M.avg_photos.toFixed(1)} m/s</td><td>${M.avg_video.toFixed(1)} m/s</td><td class="d">${M.timing === 'own' ? 'same by design' : `${sign(+(M.avg_photos - M.avg_video).toFixed(1))} m/s`}</td></tr>
-            <tr><td>Speed, last 0.1 s before landing</td><td>${last(D.photos).toFixed(1)} m/s</td><td>${last(D.video).toFixed(1)} m/s</td><td class="d">${sign(+(last(D.photos) - last(D.video)).toFixed(1))} m/s</td></tr>
-            <tr><td>Speed, typical gap (RMS)</td><td colspan="2"></td><td class="d">${M.speed_rms} m/s</td></tr>
-            <tr><td>Height, biggest gap</td><td colspan="2"></td><td class="d">${M.height_err_max} m</td></tr>
-            <tr><td>Spin</td><td>${spin(M.spin_photos)}</td><td>${spin(M.spin_video)}</td><td class="d">${sign(+(avg(M.spin_photos) - avg(M.spin_video)).toFixed(1))} turns/s</td></tr>
-            <tr><td>Sideways drift</td><td>can't see it</td><td>${M.drift.toFixed(1)} m</td><td class="d">${M.drift.toFixed(1)} m</td></tr>
-            <tr><td>Release height</td><td>${M.height.toFixed(1)} m, taken from the video</td><td>${M.height.toFixed(1)} m</td><td></td></tr>
+            <tr><td>Spin, late in the fall</td><td>${M.spin_photos.toFixed(2)} turns/s ${rng(M.spin_photos_range, 1)}</td><td>${M.spin_video_match.toFixed(2)} turns/s <span style="color:var(--mute)">(${M.spin_video[0].toFixed(2)} → ${M.spin_video[1].toFixed(2)} up to the ramp)</span></td><td class="d">${sgn(M.spin_gap, 2)} turns/s (${pct(M.spin_gap_pct)})</td></tr>
+            <tr><td>Direction</td><td>${M.direction}; drop ${M.other} the other way</td><td>drop ${M.other} the other way</td><td class="d">agrees</td></tr>
+            <tr><td>Turns in the fall</td><td>${M.turns_photos.toFixed(1)} ${rng(M.turns_photos_range, 1)}</td><td>${M.turns_video.toFixed(1)}</td><td class="d">${sgn(M.turns_gap, 1)}</td></tr>
+            <tr><td>Fall time</td><td>${M.fall_photos.toFixed(2)} s ${rng(M.fall_photos_range, 1)}</td><td>${M.fall_video.toFixed(2)} s</td><td class="d">${sgn(M.fall_gap, 2)} s (${pct(M.fall_gap_pct)})</td></tr>
+            <tr><td>Time between photos</td><td>${M.dt.toFixed(3)} s ${rng(M.dt_range, 2)}</td><td><span style="color:var(--mute)">can't tell</span></td><td></td></tr>
+            <tr><td>Speed</td><td>${none}</td><td>up to ${M.video_top_speed.toFixed(1)} m/s</td><td></td></tr>
+            <tr><td>Height</td><td>${none}</td><td>let go at ${M.video_height.toFixed(1)} m</td><td></td></tr>
+            <tr><td>Path</td><td>${none}</td><td>drifts about ${M.video_drift.toFixed(1)} m sideways</td><td></td></tr>
           </tbody></table>
-          <details><summary>Where the photo numbers come from</summary><p style="margin-top:6px">${M.photos}. Time between photos: ${M.dt_note}.</p></details>
+          <details><summary>Where the photo numbers come from</summary><p style="margin-top:6px">Release at photo ${M.release_photo} (${M.release_range[0]}–${M.release_range[1]}), landing at ${M.landing_photo} (${M.landing_range[0]}–${M.landing_range[1]}): ${M.photos_in_fall} photo intervals. Turn between photos ${M.turn_per_photo.toFixed(0)}°. Flicker dashes: ${M.flicker}; lens ${M.focal_px} px (570–680). The spin was measured in photos ${fp}; the video's is taken over the same part of its fall (${M.match_window[0].toFixed(2)}–${M.match_window[1].toFixed(2)} s). The ranges in brackets stack the flicker, lens, tilt, turn-per-photo, release and landing uncertainties.${alt}</p></details>
         </div>
         <div class="c1"></div><div class="c2"></div>
       </div>`;
     $('drops').appendChild(sec);
-    chart(sec.querySelector('.c1'), D, 2, 'Speed', 'm/s', 16, 4, true);
-    chart(sec.querySelector('.c2'), D, 1, 'Height above the grass', 'm', 14, 2, false);
+    const tmax = Math.max(...D.photos.map(r => r[1]), ...D.video.map(r => r[1]));
+    chart(sec.querySelector('.c1'), D, 1, 'Turns since release', 'turns', Math.ceil(tmax), Math.ceil(tmax) > 5 ? 2 : 1, true);
+    chart(sec.querySelector('.c2'), D, 2, 'Spin', 'turns/s', 4, 1, false);
     // table view
     const rows = [];
     const T = Math.max(D.video[D.video.length - 1][0], D.photos[D.photos.length - 1][0]);
-    for (let t = 0; t <= T + 1e-9; t += 0.1) rows.push(`<tr><td>${t.toFixed(1)}</td><td>${interp(D.video, t, 2).toFixed(1)}</td><td>${interp(D.photos, t, 2).toFixed(1)}</td><td>${interp(D.video, t, 1).toFixed(1)}</td><td>${interp(D.photos, t, 1).toFixed(1)}</td></tr>`);
-    sec.querySelector('.c2').insertAdjacentHTML('beforeend', `<details><summary>Table</summary><table><tr><th>t (s)</th><th>speed, video</th><th>speed, photos</th><th>height, video</th><th>height, photos</th></tr>${rows.join('')}</table></details>`);
+    for (let t = 0; t <= T + 1e-9; t += 0.1) rows.push(`<tr><td>${t.toFixed(1)}</td><td>${interp(D.video, t, 1).toFixed(2)}</td><td>${interp(D.photos, t, 1).toFixed(2)}</td><td>${t <= M.ramp + 1e-6 ? interp(D.video.filter(r => r[2] != null), t, 2).toFixed(1) : '–'}</td><td>${interp(D.photos, t, 2).toFixed(1)}</td></tr>`);
+    sec.querySelector('.c2').insertAdjacentHTML('beforeend', `<details><summary>Table</summary><table><tr><th>t (s)</th><th>turns, video</th><th>turns, photos</th><th>spin, video</th><th>spin, photos</th></tr>${rows.join('')}</table></details>`);
   }
 })();
 </script>

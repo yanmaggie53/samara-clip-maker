@@ -1,0 +1,85 @@
+{
+ "release_photo": 67.5,
+ "landing_photo": 92.8,
+ "spin_photo": 70,
+ "photos_in_fall": 25.3,
+ "turn_per_photo_deg": 112.0,
+ "spin_rps": 3.039,
+ "spin_rps_range": [
+  2.64,
+  3.35
+ ],
+ "dt": 0.1024,
+ "dt_range": [
+  0.09,
+  0.128
+ ],
+ "fall_s": 2.59,
+ "fall_range_s": [
+  2.1,
+  3.3
+ ],
+ "turns": 7.48,
+ "turns_range": [
+  6.9,
+  7.78
+ ],
+ "release_range": [
+  67.3,
+  69.0
+ ],
+ "landing_range": [
+  92.5,
+  93.0
+ ],
+ "direction": "counter-clockwise seen from above",
+ "flicker": [
+  {
+   "photo": "91",
+   "light": "sodium street light",
+   "px_per_cycle": 100.0,
+   "note": "dashes start at x = 97, 203, 307, 407, 512 (103.75 px apart raw); about 100 at the image centre"
+  },
+  {
+   "photo": "88 (extra frame)",
+   "light": "sodium street light",
+   "px_per_cycle": 99.0,
+   "note": "101-103 px raw; 98-100 at the centre"
+  },
+  {
+   "photo": "90",
+   "light": "warm lamp",
+   "px_per_cycle": 97.0,
+   "note": "100-101 px raw along a streak tilted about 12 deg, spanning -226 to +180 px from the centre; about 97 at the image centre"
+  }
+ ],
+ "focal_px": 620,
+ "extra_frames": [
+  82,
+  86,
+  88,
+  88
+ ],
+ "notes": {
+  "release_note": "Best release 67-68 (67.3-69.0; photo 68's smooth sweep could still be a swing or throw). 63-67 are slow pans of 20-40 deg per photo from the same high spot; the turn during one exposure grows from 68 to 72, and 70-73 already turn at the full ~112 deg per photo next to the wall. A later release (70.5-71.5) rests only on a weak file-count comparison with drop A.",
+  "landing_note": "90-92 are low, lawn in the bottom of the frame, still spinning smoothly; in 93 the device's own white part is smeared by a jolt; from 94 it rests facing the building's base.",
+  "spin_note": "Modelling choice: the turn per photo is taken as steady from 70 (70 to 73 turn about 337 deg, 112 per photo); nodding arcs continue to 72.",
+  "turn_note": "The wall's edge sits at about 6 deg in photo 70 and 2510 deg in photo 92 (113.8 deg per photo); counting the wall's returns gives 3.2-3.33 photos per turn (108-112.5 deg). 112 is the middle.",
+  "direction_note": "Between a file's first frame and its extra frames (82, 86, 88) the scene moves right: the opposite way to drop A.",
+  "extra_frames_note": "Real separate exposures, about 30-45 deg after the file's first frame (about a third of a photo's turn), so time is counted per photo file.",
+  "turn_local_note": "Around the flicker photos (88-91) the wall-edge headings give 116-122 deg per photo from 80/81 to 90 and 111 from 90 to 92.",
+  "px_scale_note": "These lights sit near the centre row, so camera tilt changes the dash spacing by only about 0-3%; carried in the range."
+ },
+ "release_alt": [
+  70.5,
+  71.5
+ ],
+ "fall_alt_s": [
+  2.18,
+  2.28
+ ],
+ "turns_alt": [
+  6.63,
+  6.94
+ ]
+}

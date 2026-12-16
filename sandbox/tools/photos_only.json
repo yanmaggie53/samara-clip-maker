@@ -1,0 +1,139 @@
+{
+ "about": "Everything the photos-only side uses, measured from the seed camera's photos alone (no video). Outside assumptions are listed under assumptions. Photo numbers are file numbers; x.5 means between two photos. Measured 2026-12-16 and re-checked independently, except where a note says it is a modelling choice.",
+ "assumptions": [
+  "Street and building lights flicker 120 times a second (US 60 Hz mains): sodium and warm lamps, and in drop A one red light (photo 23), taken as 120 Hz because its dash spacing matches the warm light in photo 29 in the same steady spin. LED dots that flicker faster are not used.",
+  "Lens focal length 620 px (570-680) on the 640 x 480 photos, from the published OV2640 / ESP32-CAM lens field of view (about 66 deg diagonal). The photos alone give about 590 (520-710), from how the flicker dash spacing in photo 91 changes across the frame; wide-angle lenses are ruled out.",
+  "The seed turns less than half a turn between photos, in the direction the extra frames show. Weakly supported: one sensor frame is about a third of a photo's turn in both drops (about 3 sensor frames per photo in each); one extra full turn per photo would need about 15-28 sensor frames per photo in A against 10-21 in B. Not proven; one extra turn would make every time 4-7 times longer.",
+  "The spin is steady between the photos where it was measured and the rest of the fall, so a changing turn per photo means changing gaps between photos. The photos can't tell that from steady gaps and a changing spin; the local turn per photo around the flicker photos is carried as part of the range.",
+  "The camera's image is not mirrored (not checked from the photos). This only decides clockwise vs counter-clockwise; that drops A and B turn opposite ways holds either way."
+ ],
+ "focal_px": 620,
+ "focal_px_range": [
+  570,
+  680
+ ],
+ "flicker_hz": 120,
+ "drops": {
+  "A": {
+   "folder": "test4",
+   "release_photo": 10.5,
+   "release_note": "Photos 1-10 are taken from the same high spot (same tree, smokestack and lit building); 11 is the first photo smeared across the whole frame by a large rotation.",
+   "landing_photo": 33.0,
+   "landing_note": "Impact during photo 33: its first-read (bottom) rows still show straight spin streaks, its later rows loop; 34 is chaotic and 35 on rock on the ground.",
+   "spin_photo": 12,
+   "spin_note": "11-12 still show release arcs (nodding). Modelling choice: the turn per photo is taken as steady from 12 (12-13), consistent with about 65 deg per photo from 12 to 15 and with the spin starting within about 2 photos of release.",
+   "turn_per_photo_deg": 64.0,
+   "turn_range_deg": [
+    63.5,
+    64.5
+   ],
+   "turn_note": "The close brick wall's edge sits at 126.7 deg in photo 15 and 1214.2 deg in photo 32: 1087.5 deg (three turns) over 17 photos.",
+   "direction": "clockwise seen from above",
+   "direction_note": "Between a file's first frame and its extra frame (18, 27, 31) the scene moves left, and the wall enters on the right and leaves on the left.",
+   "flicker": [
+    {
+     "photo": "29",
+     "light": "warm street light",
+     "px_per_cycle": 52.5,
+     "note": "54-55 px raw, even dips about half deep; 51-54 at the image centre (dips, peaks, autocorrelation)"
+    },
+    {
+     "photo": "23",
+     "light": "red light",
+     "px_per_cycle": 49.0,
+     "note": "48-50 px"
+    }
+   ],
+   "extra_frames": [
+    18,
+    27,
+    31
+   ],
+   "extra_frames_note": "Real separate exposures, but the scene has turned only about 15-28 deg since the file's first frame (about a third of a photo's turn), so time is counted per photo file.",
+   "release_range": [
+    10.3,
+    11.5
+   ],
+   "landing_range": [
+    32.9,
+    33.0
+   ],
+   "turn_local_deg": [
+    59.0,
+    68.0
+   ],
+   "turn_local_note": "Around the flicker photos (23, 29) the wall-edge headings give 68 deg per photo from 24 to 29 and 59 from 20 to 32.",
+   "px_scale_range": [
+    0.94,
+    1.0
+   ],
+   "px_scale_note": "These lights sit about a third of the frame below the centre row while drop A's camera points up about 11-15 deg, which stretches the dashes by about 4-6%; not corrected, carried in the range."
+  },
+  "B": {
+   "folder": "test2",
+   "release_photo": 67.5,
+   "release_range": [
+    67.3,
+    69.0
+   ],
+   "release_note": "Best release 67-68 (67.3-69.0; photo 68's smooth sweep could still be a swing or throw). 63-67 are slow pans of 20-40 deg per photo from the same high spot; the turn during one exposure grows from 68 to 72, and 70-73 already turn at the full ~112 deg per photo next to the wall. A later release (70.5-71.5) rests only on a weak file-count comparison with drop A.",
+   "landing_photo": 92.8,
+   "landing_note": "90-92 are low, lawn in the bottom of the frame, still spinning smoothly; in 93 the device's own white part is smeared by a jolt; from 94 it rests facing the building's base.",
+   "spin_photo": 70,
+   "spin_note": "Modelling choice: the turn per photo is taken as steady from 70 (70 to 73 turn about 337 deg, 112 per photo); nodding arcs continue to 72.",
+   "turn_per_photo_deg": 112.0,
+   "turn_range_deg": [
+    108.0,
+    115.0
+   ],
+   "turn_note": "The wall's edge sits at about 6 deg in photo 70 and 2510 deg in photo 92 (113.8 deg per photo); counting the wall's returns gives 3.2-3.33 photos per turn (108-112.5 deg). 112 is the middle.",
+   "direction": "counter-clockwise seen from above",
+   "direction_note": "Between a file's first frame and its extra frames (82, 86, 88) the scene moves right: the opposite way to drop A.",
+   "flicker": [
+    {
+     "photo": "91",
+     "light": "sodium street light",
+     "px_per_cycle": 100.0,
+     "note": "dashes start at x = 97, 203, 307, 407, 512 (103.75 px apart raw); about 100 at the image centre"
+    },
+    {
+     "photo": "88 (extra frame)",
+     "light": "sodium street light",
+     "px_per_cycle": 99.0,
+     "note": "101-103 px raw; 98-100 at the centre"
+    },
+    {
+     "photo": "90",
+     "light": "warm lamp",
+     "px_per_cycle": 97.0,
+     "note": "100-101 px raw along a streak tilted about 12 deg, spanning -226 to +180 px from the centre; about 97 at the image centre"
+    }
+   ],
+   "extra_frames": [
+    82,
+    86,
+    88,
+    88
+   ],
+   "extra_frames_note": "Real separate exposures, about 30-45 deg after the file's first frame (about a third of a photo's turn), so time is counted per photo file.",
+   "release_alt": [
+    70.5,
+    71.5
+   ],
+   "landing_range": [
+    92.5,
+    93.0
+   ],
+   "turn_local_deg": [
+    111.0,
+    122.0
+   ],
+   "turn_local_note": "Around the flicker photos (88-91) the wall-edge headings give 116-122 deg per photo from 80/81 to 90 and 111 from 90 to 92.",
+   "px_scale_range": [
+    0.97,
+    1.0
+   ],
+   "px_scale_note": "These lights sit near the centre row, so camera tilt changes the dash spacing by only about 0-3%; carried in the range."
+  }
+ }
+}
