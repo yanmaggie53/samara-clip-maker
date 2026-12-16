@@ -1,0 +1,18 @@
+{
+ "release_frame": 702,
+ "landing_frame": 848,
+ "fall_s": 1.504,
+ "H_m": 15.0,
+ "px_per_m_top": 62.4,
+ "px_per_m_top_from_person": 62.4,
+ "drag_fit_terminal_mps": 39.8,
+ "drag_fit_release_offset_s": -0.255,
+ "fit_rms_px": 11.8,
+ "max_speed": 16.01,
+ "mean_speed": 9.97,
+ "y_release": 184.0,
+ "y_floor": 1175.6,
+ "x_release": 341.8,
+ "kappa": 0.00011550011550011548,
+ "ya": 157.0
+}

@@ -1,0 +1,11 @@
+{
+ "release_photo": 60.5,
+ "landing_photo": 95.5,
+ "dt": 0.06016,
+ "fall_s": 2.106,
+ "H_m": 15.0,
+ "x_release": 413.7,
+ "max_speed": 10.61,
+ "kind": "gravity and air drag, from rest",
+ "terminal_mps": 11.15
+}

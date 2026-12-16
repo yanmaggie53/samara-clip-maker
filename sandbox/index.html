@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samara sandbox · photos vs video</title>
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/* A test bench, not the art page: four copies of the site side by side, on one clock. */
+:root{--bg:#000;--ink:#f1f1ef;--mute:#8d8d89;--hair:rgba(255,255,255,.14);--grid:rgba(255,255,255,.1);
+  --video:#338ced;--photos:#e76624;--f:"Archivo","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:14px/1.4 var(--f);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.top{position:fixed;z-index:3;left:0;right:0;top:0;height:44px;display:flex;align-items:center;gap:18px;padding:0 20px;background:#000;border-bottom:1px solid var(--hair)}
+.top h1{font-stretch:62%;font-weight:700;font-size:18px;letter-spacing:.01em}
+.top .sub{color:var(--mute);font-size:12px}
+.top .clock{margin-left:auto;font-size:13px;color:var(--mute)}
+.top .clock b{display:inline-block;min-width:2.4em;text-align:right;font-size:20px;font-weight:600;font-stretch:70%;color:var(--ink)}
+.viewer{position:relative}
+.stick{position:sticky;top:0;height:100vh;padding-top:52px;display:flex;justify-content:center;overflow:hidden}
+.pairs{display:flex;gap:28px;align-items:flex-start}
+.pair h2{font-size:13px;font-weight:600;margin:0 0 2px}
+.pair h2 span{color:var(--mute);font-weight:400}
+.cols{display:flex;gap:10px}
+figure figcaption{font-size:12px;color:var(--mute);margin:4px 0 5px;display:flex;align-items:center;gap:6px}
+figure figcaption i{display:inline-block;width:14px;height:2px;border-radius:1px}
+.frame{position:relative;overflow:hidden;border:1px solid var(--hair);border-radius:6px;background:#000}
+.frame iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform-origin:0 0}
+.results{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:40px 20px 80px;border-top:1px solid var(--hair)}
+.results>h2{font-size:22px;font-stretch:70%;font-weight:700;margin-bottom:6px}
+.results>p{color:var(--mute);max-width:760px;margin-bottom:8px}
+.drop{margin-top:34px}
+.drop h3{font-size:15px;font-weight:600;margin-bottom:12px}
+.drop h3 span{color:var(--mute);font-weight:400}
+.grid3{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;align-items:start}
+.grid3>.t{grid-column:1/-1;max-width:640px}
+@media (max-width:760px){.grid3{grid-template-columns:1fr}}
+table.m{border-collapse:collapse;width:100%;font-size:13px}
+table.m th,table.m td{text-align:right;padding:5px 0 5px 10px;border-bottom:1px solid var(--grid);font-weight:400}
+table.m th:first-child,table.m td:first-child{text-align:left;padding-left:0;color:var(--mute)}
+table.m thead th{color:var(--mute);font-size:12px}
+table.m td.d{color:var(--ink);font-weight:600}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-bottom:6px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:2px;border-radius:1px}
+.chart h4{font-size:13px;font-weight:600;margin-bottom:4px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.chart text{font-family:var(--f);font-size:11px;fill:var(--mute)}
+.chart .tip{position:absolute;pointer-events:none;background:#111;border:1px solid var(--hair);border-radius:4px;padding:5px 8px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .12s}
+.chart .tip.on{opacity:1}
+.chart .tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+details{margin-top:8px;font-size:12px;color:var(--mute)}
+details summary{cursor:pointer}
+details table{border-collapse:collapse;margin-top:6px}
+details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
+.how{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:28px;color:var(--mute);font-size:13px}
+.how h3{color:var(--ink);font-size:14px;font-weight:600;margin-bottom:6px}
+.how li{margin:0 0 5px 16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>samara</h1><span class="sub">sandbox · the fall rebuilt from the seed camera's photos alone, next to the video of it</span>
+  <span class="clock"><b id="clock">0.00</b> s after release</span>
+</header>
+
+<section class="viewer" id="viewer">
+  <div class="stick">
+    <div class="pairs" id="pairs">
+      <div class="pair">
+        <h2>Drop A <span>· Test 4 photos + IMG_4318</span></h2>
+        <div class="cols">
+          <figure><figcaption><i style="background:var(--photos)"></i>photos only</figcaption><div class="frame"><iframe src="site.html?d=photos4" title="Drop A rebuilt from the photos"></iframe></div></figure>
+          <figure><figcaption><i style="background:var(--video)"></i>video only</figcaption><div class="frame"><iframe src="site.html?d=video4318" title="Drop A measured from the video"></iframe></div></figure>
+        </div>
+      </div>
+      <div class="pair">
+        <h2>Drop B <span>· Test 2 photos + IMG_4322</span></h2>
+        <div class="cols">
+          <figure><figcaption><i style="background:var(--photos)"></i>photos only</figcaption><div class="frame"><iframe src="site.html?d=photos2" title="Drop B rebuilt from the photos"></iframe></div></figure>
+          <figure><figcaption><i style="background:var(--video)"></i>video only</figcaption><div class="frame"><iframe src="site.html?d=video4322" title="Drop B measured from the video"></iframe></div></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="results" id="results">
+  <h2>How close the photos get</h2>
+  <p>Each drop's photos-only fall against the video measurement of the same drop. The photos give the moment of release, the moment of landing and the camera's view between them. Two numbers come from outside the photos: the time between photos and the release height.</p>
+  <div id="drops"></div>
+  <div class="how">
+    <div>
+      <h3>Photos only</h3>
+      <ul>
+        <li>Release and landing read off the photos: just after the last photo still in the hand, just before the first photo lying on the grass.</li>
+        <li>Fall time = photo gaps × time between photos. That interval comes from the <em>other</em> drop's video, so no drop is checked against itself.</li>
+        <li>Release height: the 15 m the video measured. The photos can't see height.</li>
+        <li>Speeds from physics: gravity, with air drag set so the seed falls 15 m in that time. If it can't fall that far from rest, it was let go already moving.</li>
+        <li>The path goes straight down from the release point: the photos can't see sideways drift. No seed shape, so the seed is a dot.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Video only</h3>
+      <ul>
+        <li>The seed tracked in every frame, steadied against hand shake.</li>
+        <li>The clips are iPhone slow motion: 4× slower through the fall, ramping back to normal speed in the last ~0.2 s. Times are converted to real seconds.</li>
+        <li>Scale from the person on the landing (about 1.65 m) and the door at the bottom (about 2.08 m), with perspective between them: ±15%.</li>
+        <li>Speed is the slope of a robust local fit through the tracked heights.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="drops/compare.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const LEAD = 0.04, TAIL = 0.08; // the site's own: scroll before the fall starts and after it lands
+  const viewer = $('viewer'), clock = $('clock');
+  const iframes = [...document.querySelectorAll('.frame iframe')];
+  let F = [], R = 0, Tmax = 1, sc = 1, ready = false;
+
+  // Fit four phone-sized pages side by side in the window.
+  function fit() {
+    const hAvail = innerHeight - 52 - 22 - 26 - 16;
+    const wAvail = (Math.min(innerWidth, 1800) - 40 - 28 - 20) / 4;
+    sc = Math.max(0.3, Math.min(1, hAvail / 844, wAvail / 390));
+    document.querySelectorAll('.frame').forEach(f => { f.style.width = 390 * sc + 'px'; f.style.height = 844 * sc + 'px'; });
+    iframes.forEach(fr => { fr.style.transform = `scale(${sc})`; });
+  }
+
+  // Each copy's geometry, read from its own page.
+  function measure() {
+    F = iframes.map(fr => {
+      const w = fr.contentWindow, d = w.document, sec = d.getElementById('fallsec');
+      const fs = w.SAMARA_DROP.frames;
+      return { w, secTop: sec.offsetTop, span: Math.max(1, sec.offsetHeight - w.innerHeight),
+        R: d.documentElement.scrollHeight - w.innerHeight, T: fs[fs.length - 1][0] };
+    });
+    R = Math.max(...F.map(g => g.R));
+    Tmax = Math.max(...F.map(g => g.T));
+    viewer.style.height = R + innerHeight + 'px';
+  }
+
+  // One clock for all four: the same real time after release in every copy.
+  // A copy whose fall is shorter waits on the ground until the others land.
+  function sync() {
+    if (!ready) return;
+    const y = Math.max(0, Math.min(R, scrollY - viewer.offsetTop));
+    const g = F[0], p = (y - g.secTop) / g.span;
+    let tau = 0;
+    if (p >= LEAD) tau = Math.min(1, (p - LEAD) / (1 - LEAD - TAIL)) * Tmax;
+    for (const f of F) {
+      let yi = y;
+      if (p >= 0 && p <= 1) {
+        let pi = p;
+        const u = (p - LEAD) / (1 - LEAD - TAIL);
+        if (p >= LEAD && u < 1) pi = LEAD + Math.min(1, tau / f.T) * (1 - LEAD - TAIL);
+        yi = f.secTop + pi * f.span;
+      }
+      f.w.scrollTo(0, yi);
+    }
+    clock.textContent = tau.toFixed(2);
+  }
+
+  // Scrolling over any copy scrolls this page instead.
+  function wire(fr) {
+    const w = fr.contentWindow, d = w.document;
+    d.documentElement.style.overflow = 'hidden';
+    w.addEventListener('wheel', e => { e.preventDefault(); scrollBy(0, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY); }, { passive: false });
+    w.addEventListener('keydown', e => {
+      const k = { ArrowDown: 60, ArrowUp: -60, PageDown: innerHeight * 0.9, PageUp: -innerHeight * 0.9, ' ': innerHeight * 0.9 }[e.key];
+      if (k) { e.preventDefault(); scrollBy(0, e.shiftKey && e.key === ' ' ? -k : k); }
+    });
+  }
+
+  let loaded = 0;
+  fit();
+  iframes.forEach(fr => {
+    const go = () => { wire(fr); if (++loaded === iframes.length) start(); };
+    if (fr.contentDocument && fr.contentDocument.readyState === 'complete' && fr.contentWindow.SAMARA_DROP) go();
+    else fr.addEventListener('load', go, { once: true });
+  });
+  function start() {
+    const fonts = iframes.map(fr => fr.contentDocument.fonts ? fr.contentDocument.fonts.ready : null);
+    Promise.all(fonts).then(() => { measure(); ready = true; sync(); });
+  }
+  addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+  addEventListener('resize', () => { fit(); if (ready) { measure(); sync(); } });
+
+  // ---- Results: numbers and two overlay charts per drop ----
+  const NS = 'http://www.w3.org/2000/svg';
+  const make = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const sign = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x);
+  const interp = (S, t, k) => {
+    if (t <= S[0][0]) return S[0][k];
+    if (t >= S[S.length - 1][0]) return S[S.length - 1][k];
+    let i = 1; while (S[i][0] < t) i++;
+    const a = S[i - 1], b = S[i]; return a[k] + (b[k] - a[k]) * (t - a[0]) / (b[0] - a[0]);
+  };
+  function chart(host, D, k, label, unit, yMax, yStep, endLabels) {
+    const box = document.createElement('div'); box.className = 'chart'; host.appendChild(box);
+    const h4 = document.createElement('h4'); h4.textContent = `${label}, ${unit}`; box.appendChild(h4);
+    box.insertAdjacentHTML('beforeend', '<div class="legend"><span><i style="background:var(--video)"></i>video</span><span><i style="background:var(--photos)"></i>photos only</span></div>');
+    const W = 420, H = 230, m = { l: 34, r: 58, t: 10, b: 28 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const tmax = Math.ceil(Math.max(D.video[D.video.length - 1][0], D.photos[D.photos.length - 1][0]) * 4) / 4;
+    const xs = t => m.l + t / tmax * pw, ys = v => m.t + (1 - v / yMax) * ph;
+    const svg = make('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${label}, video and photos only, over time` }, box);
+    for (let v = 0; v <= yMax + 1e-9; v += yStep) {
+      const y = Math.round(ys(v)) + 0.5;
+      make('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: v ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.34)' }, svg);
+      make('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end' }, svg).textContent = v;
+    }
+    for (let t = 0; t <= tmax + 1e-9; t += 0.5) {
+      const x = Math.round(xs(t)) + 0.5;
+      make('line', { x1: x, x2: x, y1: ys(0), y2: ys(0) + 4, stroke: 'rgba(255,255,255,.34)' }, svg);
+      make('text', { x, y: ys(0) + 17, 'text-anchor': 'middle' }, svg).textContent = t ? t.toFixed(1) : '0';
+    }
+    make('text', { x: W - m.r, y: ys(0) + 17, 'text-anchor': 'start', dx: 6 }, svg).textContent = 's';
+    const line = (S, col) => make('path', { d: S.map((r, i) => `${i ? 'L' : 'M'}${xs(r[0]).toFixed(1)} ${ys(r[k]).toFixed(1)}`).join(''), fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    line(D.video, 'var(--video)'); line(D.photos, 'var(--photos)');
+    // end dots, and names at the ends when they sit apart
+    const ends = [[D.video, 'var(--video)', 'video'], [D.photos, 'var(--photos)', 'photos']].map(([S, c, n]) => ({ S, c, n, r: S[S.length - 1] }));
+    for (const e of ends) make('circle', { cx: xs(e.r[0]), cy: ys(e.r[k]), r: 4, fill: e.c, stroke: '#000', 'stroke-width': 2 }, svg);
+    if (endLabels) {
+      const ys2 = ends.map(e => ys(e.r[k]));
+      if (Math.abs(ys2[0] - ys2[1]) < 14) { const mid = (ys2[0] + ys2[1]) / 2, up = ys2[0] <= ys2[1] ? 0 : 1; ys2[up] = mid - 7; ys2[1 - up] = mid + 7; }
+      ends.forEach((e, i) => { make('text', { x: W - m.r + 8, y: ys2[i] + 4, style: 'fill:var(--ink)' }, svg).textContent = `${e.n} ${e.r[k].toFixed(1)}`; });
+    }
+    // crosshair + tooltip
+    const hv = make('g', { opacity: 0 }, svg);
+    const hl = make('line', { y1: m.t, y2: ys(0), stroke: 'rgba(255,255,255,.4)' }, hv);
+    const dv = make('circle', { r: 4, fill: 'var(--video)', stroke: '#000', 'stroke-width': 2 }, hv);
+    const dp = make('circle', { r: 4, fill: 'var(--photos)', stroke: '#000', 'stroke-width': 2 }, hv);
+    const tip = document.createElement('div'); tip.className = 'tip'; box.appendChild(tip);
+    const hit = make('rect', { x: m.l, y: 0, width: pw, height: H, fill: 'transparent' }, svg);
+    const show = ev => {
+      const b = svg.getBoundingClientRect();
+      const t = Math.max(0, Math.min(tmax, ((ev.clientX - b.left) * W / b.width - m.l) / pw * tmax));
+      const vv = interp(D.video, t, k), vp = interp(D.photos, t, k), x = xs(t);
+      hl.setAttribute('x1', x); hl.setAttribute('x2', x);
+      dv.setAttribute('cx', x); dv.setAttribute('cy', ys(vv)); dp.setAttribute('cx', x); dp.setAttribute('cy', ys(vp));
+      hv.setAttribute('opacity', 1);
+      tip.innerHTML = `<div style="color:var(--mute)">${t.toFixed(2)} s</div><div><i style="background:var(--video)"></i>video ${vv.toFixed(1)} ${unit}</div><div><i style="background:var(--photos)"></i>photos ${vp.toFixed(1)} ${unit}</div>`;
+      const px = x * b.width / W, py = Math.min(ys(vv), ys(vp)) * b.height / H;
+      tip.style.left = Math.min(b.width - 130, px + 12) + 'px'; tip.style.top = Math.max(0, py - 10) + 18 + 'px';
+      tip.classList.add('on');
+    };
+    const hide = () => { hv.setAttribute('opacity', 0); tip.classList.remove('on'); };
+    hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+    hit.addEventListener('pointerleave', hide); hit.addEventListener('pointercancel', hide);
+  }
+  const last = S => { const T = S[S.length - 1][0], w = S.filter(r => r[0] >= T - 0.1); return w.reduce((a, r) => a + r[2], 0) / w.length; };
+  for (const D of window.SAMARA_COMPARE || []) {
+    const M = D.m, sec = document.createElement('div'); sec.className = 'drop';
+    sec.innerHTML = `<h3>Drop ${D.key} <span>· ${D.title}</span></h3>
+      <div class="grid3">
+        <div class="t">
+          <table class="m"><thead><tr><th></th><th>photos only</th><th>video</th><th>gap</th></tr></thead><tbody>
+            <tr><td>Fall time</td><td>${M.fall_photos.toFixed(2)} s</td><td>${M.fall_video.toFixed(2)} s</td><td class="d">${sign(M.fall_diff)} s (${sign(M.fall_diff_pct)}%)</td></tr>
+            <tr><td>Average speed</td><td>${M.avg_photos.toFixed(1)} m/s</td><td>${M.avg_video.toFixed(1)} m/s</td><td class="d">${sign(+(M.avg_photos - M.avg_video).toFixed(1))} m/s</td></tr>
+            <tr><td>Speed, last 0.1 s before landing</td><td>${last(D.photos).toFixed(1)} m/s</td><td>${last(D.video).toFixed(1)} m/s</td><td class="d">${sign(+(last(D.photos) - last(D.video)).toFixed(1))} m/s</td></tr>
+            <tr><td>Speed, typical gap (RMS)</td><td colspan="2"></td><td class="d">${M.speed_rms} m/s</td></tr>
+            <tr><td>Height, biggest gap</td><td colspan="2"></td><td class="d">${M.height_err_max} m</td></tr>
+            <tr><td>Sideways drift</td><td>can't see it</td><td>${M.drift.toFixed(1)} m</td><td class="d">${M.drift.toFixed(1)} m</td></tr>
+            <tr><td>Release height</td><td>${M.height.toFixed(1)} m, taken from the video</td><td>${M.height.toFixed(1)} m</td><td></td></tr>
+          </tbody></table>
+          <details><summary>Where the photo numbers come from</summary><p style="margin-top:6px">${M.photos}. Time between photos: ${M.dt_from}.</p></details>
+        </div>
+        <div class="c1"></div><div class="c2"></div>
+      </div>`;
+    $('drops').appendChild(sec);
+    chart(sec.querySelector('.c1'), D, 2, 'Speed', 'm/s', 20, 4, true);
+    chart(sec.querySelector('.c2'), D, 1, 'Height above the grass', 'm', 15, 5, false);
+    // table view
+    const rows = [];
+    const T = Math.max(D.video[D.video.length - 1][0], D.photos[D.photos.length - 1][0]);
+    for (let t = 0; t <= T + 1e-9; t += 0.1) rows.push(`<tr><td>${t.toFixed(1)}</td><td>${interp(D.video, t, 2).toFixed(1)}</td><td>${interp(D.photos, t, 2).toFixed(1)}</td><td>${interp(D.video, t, 1).toFixed(1)}</td><td>${interp(D.photos, t, 1).toFixed(1)}</td></tr>`);
+    sec.querySelector('.c2').insertAdjacentHTML('beforeend', `<details><summary>Table</summary><table><tr><th>t (s)</th><th>speed, video</th><th>speed, photos</th><th>height, video</th><th>height, photos</th></tr>${rows.join('')}</table></details>`);
+  }
+})();
+</script>
+</body>
+</html>
