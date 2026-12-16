@@ -1,5 +1,5 @@
 import json, sys
-# sandboxdata.py <frames.csv> <trail.json> <ramp.json> <name> <out.js> <key> <room> <seeds|none> <photos: dir:first:last:release:dt|none> <info.json>
+# sandboxdata.py <frames.csv> <trail.json> <ramp.json> <name> <out.js> <key> <room> <seeds|none> <photos: dir:first:last:release:dt:hidden|none> <info.json>
 fcsv, tjson, rjson, name, out, key, room, seeds, photos, infof = sys.argv[1:11]
 rows = {int(float(l.split(',')[0])): list(map(float, l.split(','))) for l in open(fcsv)}
 tr = json.load(open(tjson))['frames']
@@ -12,9 +12,12 @@ for f, x, y, v, sprite, sx, sy in tr:
 T = frames[-1][0]
 ph = []
 if photos != 'none':
-    d, a, b, r, dt = photos.split(':'); a, b = int(a), int(b); r, dt = float(r), float(dt)
+    # a photo file's time counts the hidden extra frames in the files before it
+    d, a, b, r, dt, hidden = photos.split(':'); a, b = int(a), int(b); r, dt = float(r), float(dt)
+    hid = [] if hidden == '-' else [int(h) for h in hidden.split(',')]
     for i in range(a, b + 1):
-        ph.append({'t': round(min(T, max(0.0, (i - r) * dt)), 4), 'src': f'photos/{d}/photo_{i:04d}.jpg'})
+        n = (i - r) + sum(1 for h in hid if r < h < i) - sum(1 for h in hid if i <= h < r)
+        ph.append({'t': round(min(T, max(0.0, n * dt)), 4), 'src': f'photos/{d}/photo_{i:04d}.jpg'})
 info = json.load(open(infof))
 data = {
     'name': name, 'fps': 30, 'vmax': ramp['vmax'], 'ramp': ramp['stops'],

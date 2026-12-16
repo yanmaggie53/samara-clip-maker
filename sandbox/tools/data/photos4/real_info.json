@@ -1,11 +1,18 @@
 {
  "release_photo": 10.5,
- "landing_photo": 35.5,
- "dt": 0.055,
- "fall_s": 1.375,
- "H_m": 15.0,
- "x_release": 341.8,
- "max_speed": 17.65,
- "kind": "gravity, released moving",
- "release_speed_mps": 4.16
+ "landing_photo": 32.5,
+ "hidden_frames": [
+  18,
+  27,
+  31
+ ],
+ "frames": 25.0,
+ "dt": 0.0656,
+ "fall_s": 1.64,
+ "H_m": 11.6,
+ "x_release": 379.0,
+ "y_floor": 1180.7,
+ "max_speed": 12.55,
+ "kind": "gravity and air drag, from rest",
+ "terminal_mps": 17.01
 }

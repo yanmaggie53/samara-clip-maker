@@ -15,11 +15,22 @@ def at(F, t, k):  # linear interpolation of field k at time t; holds past the en
     a, b = F[lo], F[hi]; u = (t - a[0]) / (b[0] - a[0])
     return a[k] + (b[k] - a[k]) * u
 drops = []
-for key, title, pv, vv, info, photos, dtsrc in [
-    ('A', 'Test 4 photos · IMG_4318', 'photos4', 'video4318', 'v4318', 'photos 10–36 (falling from 10.5 to 35.5)', 'IMG_4322 ÷ test 2: 1.925 s ÷ 35 gaps'),
-    ('B', 'Test 2 photos · IMG_4322', 'photos2', 'video4322', 'v4322', 'photos 60–96 (falling from 60.5 to 95.5)', 'IMG_4318 ÷ test 4: 1.504 s ÷ 25 gaps')]:
+# Spin seen in the videos (turns per second, start to end), measured from the
+# three-bladed outline frame by frame; not part of the page data.
+VIDEO_SPIN = {'A': (1.8, 1.8), 'B': (3.0, 3.3)}
+def spin_rate(pv, F):  # photos: turns per second over the steady part, from the drawn angles
+    ang = {int(l.split(',')[0]): float(l.split(',')[1]) for l in open(f'{SB}/tools/data/{pv}/spin.csv')}
+    T = F[-1][0]
+    def a(t):  # the frames csv has 60 frames a second, numbered from 0
+        k = min(ang, key=lambda f: abs(f / 60 - t))
+        return ang[k], k / 60
+    a0, t0 = a(0.45 * T); a1, t1 = a(0.6 * T); a2, t2 = a(0.95 * T)
+    return abs(a1 - a0) / (t1 - t0) / 360, abs(a2 - a1) / (t2 - t1) / 360
+for key, title, pv, vv in [('A', 'Test 4 photos · IMG_4318', 'photos4', 'video4318'), ('B', 'Test 2 photos · IMG_4322', 'photos2', 'video4322')]:
     P, V = load(pv)['frames'], load(vv)['frames']
-    I = json.load(open(f'{SB}/../../../../private/tmp/claude-367993356/s/477160497387/scratchpad/{info}/real_info.json')) if False else None
+    I = json.load(open(f'{SB}/tools/data/{pv}/real_info.json'))
+    photos = f"photos {int(I['release_photo'] + 0.5)}–{int(I['landing_photo'] + 0.5)}: {I['frames']:g} frames ({len(I['hidden_frames'])} hidden in files {', '.join(map(str, sorted(set(I['hidden_frames']))))})"
+    sp = spin_rate(pv, P)
     Tp, Tv = P[-1][0], V[-1][0]
     H = V[0][3]
     tmax = max(Tp, Tv)
@@ -40,7 +51,8 @@ for key, title, pv, vv, info, photos, dtsrc in [
              height=round(H, 1), avg_photos=round(H / Tp, 1), avg_video=round(H / Tv, 1),
              land_photos=round(P[-1][4], 1), land_video=round(vland_v, 1), max_video=round(max(r[4] for r in V), 1),
              height_err_max=round(max(herr), 1), height_err_at=round(ts[herr.index(max(herr))], 2),
-             speed_rms=round(math.sqrt(sum(e * e for e in verr) / len(verr)), 1), drift=round(drift, 1), photos=photos, dt_from=dtsrc)
+             speed_rms=round(math.sqrt(sum(e * e for e in verr) / len(verr)), 1), drift=round(drift, 1), photos=photos, dt=I['dt'], frames=I['frames'],
+             spin_photos=[round(x, 1) for x in sp], spin_video=list(VIDEO_SPIN[key]))
     dec = lambda F, n: [[round(r[0], 3), round(r[3], 2), round(r[4], 2)] for r in F[::max(1, len(F) // n)]] + [[round(F[-1][0], 3), round(F[-1][3], 2), round(F[-1][4], 2)]]
     drops.append(dict(key=key, title=title, photos=dec(P, 120), video=dec(V, 240), m=m))
     print(key, json.dumps(m))

@@ -255,6 +255,51 @@ for f in fallFrames {
     }
     stamps[f] = st
 }
+// SYNTH=<angles.csv> (with LINEONLY): no seed is found in the video. Each frame
+// gets a drawn three-bladed seed instead, turned to that frame's angle
+// (csv: frame,angle_deg). SEEDR is the blade reach in pixels and SQUASH the
+// vertical squash that tips the drawn seed towards the viewer.
+if LINEONLY, let synthPath = ProcessInfo.processInfo.environment["SYNTH"] {
+    let env = ProcessInfo.processInfo.environment
+    let R = Double(env["SEEDR"] ?? "24")!, SQ = Double(env["SQUASH"] ?? "0.55")!
+    var ang: [Int: Double] = [:]
+    for line in try! String(contentsOfFile: synthPath).split(separator: "\n") {
+        let c = line.split(separator: ",")
+        if let f = Int(c[0]), let d = Double(c[1]) { ang[f] = d * Double.pi / 180 }
+    }
+    func inside(_ u: Double, _ v: Double, _ th: Double) -> Bool {
+        let p = u * cos(th) + v * sin(th), q = -u * sin(th) + v * cos(th)
+        if p * p + q * q < (0.2 * R) * (0.2 * R) { return true }
+        for k in 0..<3 {
+            let ph = Double(k) * 2 * Double.pi / 3
+            let s = p * cos(ph) + q * sin(ph), d = -p * sin(ph) + q * cos(ph)
+            let es = (s - 0.56 * R) / (0.42 * R), ed = d / (0.16 * R)
+            if es * es + ed * ed <= 1 { return true }
+            if s > 0 && s < 0.3 * R && abs(d) < 0.07 * R { return true }
+        }
+        return false
+    }
+    for f in fallFrames {
+        guard let th = ang[f], let py = pathY[f] else { continue }
+        let cx = xExp, cy = py
+        var st = Stamp(f: f, pix: [])
+        let B = Int(R) + 3
+        for dy in -B...B { for dx in -B...B {
+            let X = Int(cx.rounded()) + dx, Y = Int(cy.rounded()) + dy
+            guard X >= 0, Y >= 0, X < UW, Y < UH else { continue }
+            var hit = 0
+            for sy in 0..<3 { for sx in 0..<3 {
+                let u = Double(X) + (Double(sx) - 1) / 3 - cx, v = (Double(Y) + (Double(sy) - 1) / 3 - cy) / SQ
+                if inside(u, v, th) { hit += 1 }
+            }}
+            if hit == 0 { continue }
+            st.pix.append((Y * UW + X, Float(hit) / 9 * 0.9, 0.93, 0.95, 0.97))
+        }}
+        stamps[f] = st
+        cent[f] = (cx, cy)
+    }
+    print("synth: drew \(stamps.count) seeds")
+}
 // The seed falls almost straight down: drop any find that jumps sideways
 // from the local trend (against the ceiling lights it is darker than the
 // background, and the finder latches onto light-fitting edges instead).

@@ -1,18 +1,10 @@
 {
- "release_frame": 634,
+ "release_frame": 642,
  "landing_frame": 856,
- "fall_s": 1.925,
- "H_m": 15.0,
- "px_per_m_top": 70.3,
- "px_per_m_top_from_person": 70.3,
- "drag_fit_terminal_mps": 11.8,
- "drag_fit_release_offset_s": -0.05,
- "fit_rms_px": 14.8,
- "max_speed": 18.98,
- "mean_speed": 7.79,
- "y_release": 65.0,
- "y_floor": 1174.5,
- "x_release": 413.7,
- "kappa": 9.708723582342493e-05,
- "ya": 74.0
+ "fall_s": 1.892,
+ "H_m": 11.21,
+ "max_speed": 7.21,
+ "y_release": 60.0,
+ "y_floor": 1172.2,
+ "note": "From the video timing check: release by eye, 4x slow motion, scale from brick courses with a camera model."
 }
