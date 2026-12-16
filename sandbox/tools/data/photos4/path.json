@@ -1,0 +1,43 @@
+{
+ "release_m": 9.0,
+ "release_range_m": [
+  8.0,
+  12.0
+ ],
+ "release_outer_m": [
+  6.5,
+  15.0
+ ],
+ "fall_s": 2.559,
+ "fall_range_s": [
+  1.99,
+  3.31
+ ],
+ "steady_mps": 3.95,
+ "top_mps": 3.9,
+ "top_range_mps": [
+  2.6,
+  8.5
+ ],
+ "top_outer_mps": [
+  2.1,
+  12.1
+ ],
+ "mean_mps": 3.52,
+ "mean_range_mps": [
+  2.4,
+  6.0
+ ],
+ "wall_m": [
+  1.1,
+  0.8,
+  1.45
+ ],
+ "wall_change_m": [
+  0.0,
+  -0.4,
+  0.4
+ ],
+ "wall_span": "photos 13-19, the first second",
+ "drawn": "straight down"
+}

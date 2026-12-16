@@ -1,11 +1,15 @@
 {
- "about": "Everything the photos-only side uses, measured from the seed camera's photos alone (no video). Outside assumptions are listed under assumptions. Photo numbers are file numbers; x.5 means between two photos. Measured 2026-12-16 and re-checked independently, except where a note says it is a modelling choice.",
+ "about": "Everything the photos-only side uses, measured from the seed camera's photos alone (no video). Outside assumptions are listed under assumptions; height and path are under height and path. Photo numbers are file numbers; x.5 means between two photos. Measured 2026-12-16 and re-checked independently, except where a note says it is a modelling choice.",
  "assumptions": [
   "Street and building lights flicker 120 times a second (US 60 Hz mains): sodium and warm lamps, and in drop A one red light (photo 23), taken as 120 Hz because its dash spacing matches the warm light in photo 29 in the same steady spin. LED dots that flicker faster are not used.",
   "Lens focal length 620 px (570-680) on the 640 x 480 photos, from the published OV2640 / ESP32-CAM lens field of view (about 66 deg diagonal). The photos alone give about 590 (520-710), from how the flicker dash spacing in photo 91 changes across the frame; wide-angle lenses are ruled out.",
   "The seed turns less than half a turn between photos, in the direction the extra frames show. Weakly supported: one sensor frame is about a third of a photo's turn in both drops (about 3 sensor frames per photo in each); one extra full turn per photo would need about 15-28 sensor frames per photo in A against 10-21 in B. Not proven; one extra turn would make every time 4-7 times longer.",
   "The spin is steady between the photos where it was measured and the rest of the fall, so a changing turn per photo means changing gaps between photos. The photos can't tell that from steady gaps and a changing spin; the local turn per photo around the flicker photos is carried as part of the range.",
-  "The camera's image is not mirrored (not checked from the photos). This only decides clockwise vs counter-clockwise; that drops A and B turn opposite ways holds either way."
+  "The camera's image is not mirrored (not checked from the photos). This only decides clockwise vs counter-clockwise; that drops A and B turn opposite ways holds either way.",
+  "Crosswalk stripes repeat every 1.2 m (24-inch bars with 24-inch gaps, a common US layout). The release height scales with this spacing: 1.0-1.5 m would give about 6.5-15 m.",
+  "Speed is not seen in any photo. The drawn speed is the simplest physics that fits the photos' release height and fall time: the seed starts from rest at release and falls under gravity (9.81 m/s^2) against air drag that grows with the square of its speed, reaching a steady speed set by those two numbers.",
+  "The street under the crosswalk and the ground where the seed landed are at the same level, and the hand at release is at the camera's height in the balcony photos (together about +-0.7 m).",
+  "Modular brick, 67.7 mm a course (the photos' head-joint spacing fits modular or standard brick; king brick would make every wall distance about 17% larger, utility brick about 50%)."
  ],
  "focal_px": 620,
  "focal_px_range": [
@@ -134,6 +138,52 @@
     1.0
    ],
    "px_scale_note": "These lights sit near the centre row, so camera tilt changes the dash spacing by only about 0-3%; carried in the range."
+  }
+ },
+ "height": {
+  "release_m": 9.0,
+  "release_range_m": [
+   8.0,
+   12.0
+  ],
+  "release_outer_m": [
+   6.5,
+   15.0
+  ],
+  "photos": "B52-B53 (the balcony view before drop B; A1-A10 show the same spot turned about 20 deg)",
+  "note": "A striped crosswalk on the street below (7-9 bars) fitted as a flat ground plane puts the camera about 9 m above the street (8.4-8.75 m with the stripes square to the street; about 9.75 m if their skew is left free). The smokestack's lean sets only the camera's roll; the sky's lower edge caps the height at about 14-15 m. 8-12 m covers the lens (570-680 px) and the stripes' skew at 1.2 m stripe spacing; 6.5-15 m covers stripe spacings of 1.0-1.5 m. Hand height and ground level add about +-0.7 m on top. Re-checked independently with separate code.",
+  "during_fall": "Not measurable: distant lights change elevation by less than the camera's photo-to-photo tilt wobble, and no ground feature of known size is seen from both the top and the bottom."
+ },
+ "path": {
+  "drawn": "straight down",
+  "note": "Brick courses in the wall-facing photos (modular brick, 67.7 mm a course) put the camera about 1.1 m (0.8-1.45) from the wall in A and 1.2 m (0.85-1.5) in B, read as if it weren't descending. No change in that distance is detected within about +-0.4 m: A over photos 13-19 only, the first second (a fit to those four photos gives -0.01 m; the later A wall photos are too smeared or fit too poorly to use); B over photos 70-87 (+0.05 m, -0.13 to +0.45, including two poorly fitting photos, 80 and 87). Movement along the wall can't be measured (each photo's heading to the wall is uncertain by 20-30 deg). So the photos can't measure movement along the wall, and measure the distance to it only over part of the fall: the path is drawn straight down. The distances are zero-descent readings: each 1 m/s of descent makes the wall look about 0.06 m (0.045-0.085) closer through the rolling shutter.",
+  "wall_m": {
+   "A": [
+    1.1,
+    0.8,
+    1.45
+   ],
+   "B": [
+    1.2,
+    0.85,
+    1.5
+   ]
+  },
+  "change_m": {
+   "A": [
+    0.0,
+    -0.4,
+    0.4
+   ],
+   "B": [
+    0.0,
+    -0.4,
+    0.4
+   ]
+  },
+  "span": {
+   "A": "photos 13-19, the first second",
+   "B": "photos 70-87"
   }
  }
 }

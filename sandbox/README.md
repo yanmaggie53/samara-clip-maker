@@ -5,18 +5,28 @@ driven by one scroll and one clock (seconds after release):
 
 | Drop | Photos only (the experiment) | Video only (the control) |
 |---|---|---|
-| A | Test 4 photos (1–50) → `spin.html?d=photos4` | IMG_4318.MOV → `site.html?d=video4318` |
-| B | Test 2 photos (51–100) → `spin.html?d=photos2` | IMG_4322.MOV → `site.html?d=video4322` |
+| A | Test 4 photos (1–50) → `site.html?d=photospath4` | IMG_4318.MOV → `site.html?d=video4318` |
+| B | Test 2 photos (51–100) → `site.html?d=photospath2` | IMG_4322.MOV → `site.html?d=video4322` |
 
 **Rule: nothing from the videos goes into the photos-only side.** The videos are only the
-answer key. From the photos alone the seed's turn and the photos' timing can be measured;
-its speed, height and path can't, so the photos-only pages show the seed turning, the
-photos and a clock, and no path.
+answer key. From the photos alone come the seed's turn, the photos' timing and a rough
+release height. Speed, height during the fall and sideways movement are not in any photo: the
+photos-only speed and height during the fall are worked out from the release height and fall
+time with standard falling physics (a model, labelled as such on the page), and the path is
+drawn straight down because the photos can't measure movement along the wall, and measure the
+distance to it only over part of the fall (no change detected there: in Test 4 only the first
+second).
 
-`site.html` is `../index.html` with two changes: the icon paths, and which fall it loads
-(`?d=name` picks `drops/name.js`). `spin.html` is the photos-only page: the seed seen from
-above, turned to the photos' angle, its turns and spin, and each photo at its time. Below
-the four pages, `index.html` compares each drop's turns and spin with the video's.
+`site.html` is `../index.html` with these changes: the icon paths, which fall it loads
+(`?d=name` picks `drops/name.js`), "above the ground" for "above the floor" (these drops land
+outdoors), the "over the room" clause only when a fall has a room picture, and what a fall can
+bring: its own screen-reader sentences (`said`, `graphSaid`, a photo's `alt`) and
+`photoRotate` (the photos-only falls turn their photos upright; the stored files are upside
+down). The photos-only falls use it the same way as the videos otherwise, with no room
+picture behind them (there is no side view of the scene in the photos).
+`spin.html` shows the turn on its own: the seed seen from above, turned to the photos' angle,
+its turns and spin, and each photo at its time. Below the four pages, `index.html` compares
+each drop's turns, spin, height and speed with the video's.
 
 Open it from a local server at the repo root, e.g. `python3 -m http.server 8137`, then
 `http://localhost:8137/sandbox/`.
@@ -109,17 +119,60 @@ to the ramp (1.61 s and 1.70 s); turn counts don't depend on the timing.
     is about a third of a photo's turn in both drops; one extra turn would make every time
     4–7× longer);
   - a steady spin, so changing turns per photo mean changing gaps between photos;
-  - the camera's image is not mirrored (only decides clockwise vs counter-clockwise).
-- **Ranges.** The ranges stack the flicker readings, lens range, camera tilt (Test 4's lights
+  - the camera's image is not mirrored (only decides clockwise vs counter-clockwise);
+  - crosswalk stripes repeat every 1.2 m (24-inch bars, 24-inch gaps, a common US layout),
+    for the release height;
+  - the street below the balcony is level with where the seed landed, and the hand at release
+    is at the camera's height in the balcony photos (together about ±0.7 m);
+  - modular brick, 67.7 mm a course, for the wall distance (king brick would make every
+    distance about 17% larger, utility brick about 50%);
+  - the speed curve: from rest at release, gravity (9.81 m/s²) against air drag growing with
+    the square of the speed.
+- **Ranges (spin, turns and time).** They stack the flicker readings, lens range, camera tilt (Test 4's lights
   sit well below the centre row while the camera points up 11–15°, which stretches the dashes
   by up to ~6%), the whole-fall and local turn per photo around the flicker photos (Test 4
-  59–68°, Test 2 111–122°), and the release and landing ranges. They are outer ranges.
-- **Not measurable from these photos:** speed, height and sideways drift. Taken at face
-  value, the unsmeared brick lines cap the descent at about 0.5 m/s, only about 1.3 m over
-  the photos' own 2.6 s fall, yet the view goes from a high spot over nearby roofs to lawn;
-  the test conflicts with the photos' own clock (exposure and brick size unknown), so it gives
-  no speed. The scene is too far for parallax, and distant lights rising in the frame look the
-  same as a slow tilt.
+  59–68°, Test 2 111–122°), and the release and landing ranges. They are outer ranges. The
+  height, speed and path ranges are described under their own bullets.
+- **Release height** (`photos_only.json` → `height`). Before drop B the camera looks down
+  from the balcony at a striped crosswalk (photos 52–53; Test 4's photos 1–10 show the same
+  spot turned about 20°). Fitting the stripes as a flat ground plane puts the camera about
+  **9 m** above the street (8–12 m for the lens and the stripes' unknown skew), taking the
+  stripes to repeat every 1.2 m (24-inch bars, 24-inch gaps, a common US layout). The
+  smokestack's lean sets only the camera's roll; the sky's lower edge caps the height at about
+  14–15 m. The height scales with the stripe spacing: 1.0–1.5 m gives 6.5–15 m, and hand
+  height and ground level add about ±0.7 m on top. Re-checked independently with separate
+  code. No height can be read during the fall: distant lights move less than the camera's
+  wobble, and no ground feature of known size is seen from both the top and the bottom. The
+  drawn height after release is worked out with the speed.
+- **Path** (`path`). Brick courses in the wall photos (modular brick, 67.7 mm a course) put
+  the camera about 1.1 m (0.8–1.45, A) and 1.2 m (0.85–1.5, B) from the wall, with no change
+  detected within about ±0.4 m: A over photos 13–19 only, the first second (a fit to those four
+  photos gives −0.01 m; the later A wall photos are too smeared or fit too poorly to use); B over
+  photos 70–87 (+0.05 m, −0.13 to +0.45, including two poorly fitting photos, 80 and 87). These
+  are zero-descent readings: through the rolling shutter each 1 m/s of
+  descent makes the wall look about 0.06 m (0.045–0.085) closer, so under the drawn speed a
+  steady reading could hide about 0.1 m of drift away from the wall. Movement along the wall
+  can't be measured: each photo's heading to the wall is uncertain by 20–30°. So, with movement
+  along the wall unseen and the distance to it measured only over part of the fall, the path is
+  drawn straight down.
+- **Speed: not in the photos.** The rolling shutter reads each photo bottom row first (in
+  the upright photos; the stored files are upside down) over about 35 ms (30–44), and lamp
+  streaks show exposures from about 20 ms to as much as 60 ms. The brick lines in Test 4's
+  early wall photos (13, 14 and 19) stay sharp enough to limit the wall's slide to about
+  0.3–1.2 m/s if their exposures are like the lamp photos' (24–55 ms), slower even than the
+  drawn speed there (2.4–3.9 m/s). Nodding could cancel part of the slide and those photos'
+  own exposures can't be pinned down, so no photo gives a descent speed. The drawn speed (`photospath.py`) is the simplest physics that
+  fits the photos' own release height and fall time: from rest, gravity against air drag
+  growing with speed squared, with the one drag setting that falls 9 m in the fall time.
+  Average speed (release height ÷ fall time) is about **3.5 m/s** in both drops (2.4–6.0 A,
+  2.4–5.7 B); the curve levels off at about **3.9 m/s**. Its range, the height range against
+  the fall-time range, is 2.6–8.5 m/s (A) and 2.6–7.6 m/s (B); 2.1–12.1 m/s (A) and
+  2.1–10.7 m/s (B) with the wider height range. The speed follows the photos' clock: a longer
+  fall time gives a lower speed, a shorter one a higher speed.
+- **Drawing.** `photostrail.swift` draws the trail and the moving seed the way
+  `speedtrail720.swift` draws the videos', but the seed is a three-bladed shape turned to the
+  photos' angle, not a cut-out of the seed. Positions are our own 720 × 1280 drawing; the
+  page scales every fall to the screen height. The photos are shown turned upright.
 
 ## How close (from `compare.py`)
 
@@ -129,7 +182,10 @@ to the ramp (1.61 s and 1.70 s); turn counts don't depend on the timing.
 | Spin late in the fall, photos vs video | 1.6 (1.3–1.8) vs 1.7 turns/s (−10%) | 3.0 (2.6–3.4) vs 3.2 turns/s (−5%) |
 | Turns in the fall | 3.9 (3.7–3.9) vs 3.6 | 7.5 (6.9–7.8) vs 5.6 |
 | Fall time | 2.56 (2.0–3.3) vs 2.06 s (+24%) | 2.59 (2.1–3.3) vs 1.86 s (+39%) |
-| Speed, height, path | not in the photos | not in the photos |
+| Height at release | 9.0 (8–12) vs 12.4 m | 9.0 (8–12) vs 12.0 m |
+| Average speed (release height ÷ fall time) | 3.5 (2.4–6.0) vs 6.0 m/s | 3.5 (2.4–5.7) vs 6.5 m/s |
+| Top speed (photos: worked out) | 3.9 (2.6–8.5) vs 8.3 m/s | 3.9 (2.6–7.6) vs 8.1 m/s |
+| Path | drawn straight down (no change detected in distance to the wall, photos 13–19 only) vs about 0.5 m sideways | drawn straight down (no change detected, photos 70–87) vs about 0.3 m sideways |
 
 - **Spin and direction pass.** The photos alone give each drop's spin within 5–10% of the
   video's over the same part of the fall (photos placed by fraction of the fall), inside the
@@ -140,6 +196,16 @@ to the ramp (1.61 s and 1.70 s); turn counts don't depend on the timing.
   A later release can't close that: even at 72 the photos still hold about 6.5 turns. So
   either the photo turn count, the photo clock or the video count is off, and the photos
   can't say which. The video's B fall time sits below even the photos' outer range.
+- **Height and speed come out low.** The photos' release height (9 m) is below the videos'
+  (12.4 and 12.0 m): B's sits at the top of the photos' 8–12 m range and A's just past it,
+  both inside the wider 6.5–15 m. The photos' long fall times then stretch that drop over
+  more time. Together that halves the speed: about 3.5–3.9 m/s against the videos' 7–8 m/s.
+  A's video top speed (8.3) sits just inside the photos' range (2.6–8.5), B's (8.1) just above
+  it (2.6–7.6) but inside the wider one (2.1–10.7).
+- **Path:** the photos-only path is drawn straight down because the photos can't measure
+  movement along the wall, and measure the distance to it only over part of the fall. The
+  videos' 0.3–0.5 m sideways drift can't be split into along-the-wall and toward-the-wall
+  parts, so the two can't be compared directly.
 - A `millis()` stamp saved with each photo would give the clock directly.
 
 An earlier version of this sandbox borrowed each video's fall time and release height to
@@ -152,8 +218,8 @@ All numbers are estimates: video heights ±0.5 m, video times ±0.03 s, photo ev
 
 ## Files
 
-- `drops/video*.js`: the two video falls, in the live page's data format; `drops/photos*.js`: the photos-only turn and timing; `drops/compare.js`: the curves and numbers for the results section.
-- `drops/video*-trail.png`, `video*-seed.png`, `room*.jpg`: pictures for the video pages.
+- `drops/video*.js`: the two video falls, in the live page's data format; `drops/photospath*.js`: the photos-only falls in the same format; `drops/photos*.js`: the photos-only turn and timing (for `spin.html`); `drops/compare.js`: the curves and numbers for the results section.
+- `drops/video*-trail.png`, `video*-seed.png`, `room*.jpg`: pictures for the video pages; `drops/photospath*-trail.png`, `photospath*-seed.png`: the same for the photos-only pages.
 - `photos/test4`, `photos/test2`: the camera's photos.
 - `tools/`: the scripts above (`rebuild.sh` reruns the page data from the measurements in the work folder `S`, including the video spin logs in `S/wf/video-spin` and `S/wf3/video-hold`; the measuring steps themselves are run by hand), plus `probe.swift` (video facts), `vstats.swift` (per-frame
   shake), `sheet.swift` / `vsheet.swift` (contact sheets). `tools/data/` holds each step's output.

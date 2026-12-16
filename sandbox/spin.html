@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
-/* The photos-only fall: no path and no speed (the photos can't measure them), only the turn and the photos' timing. */
+/* The photos-only turn on its own, seen from above, with the photos' timing (the whole photos-only fall is site.html?d=photospath4 / photospath2). */
 :root{--bg:#000;--ink:#f1f1ef;--mute:#8d8d89;--hair:rgba(255,255,255,.16);--f:"Archivo","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg)}
@@ -26,7 +26,7 @@ canvas{position:absolute;left:0;top:0;display:block}
 .read .h b{font-weight:500;color:var(--ink)}
 .shot{position:absolute;left:50%;transform:translateX(-50%)}
 .photo{aspect-ratio:4/3;border:1px solid var(--hair);background:#000;overflow:hidden}
-.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;transform:rotate(180deg)} /* the photos are stored upside down */
 .shot p{margin-top:6px;font-size:12px;color:var(--mute);text-align:center}
 .none{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--mute)}
 .after{position:relative;min-height:100vh;display:grid;place-items:center;padding:56px 20px}
@@ -44,7 +44,7 @@ canvas{position:absolute;left:0;top:0;display:block}
     <div class="mark">samara</div>
     <div class="read" id="read" aria-hidden="true"><span class="v" id="turns">0.0</span><span class="u">turns</span><div class="h"><b id="rate">0.0</b> turns a second</div></div>
     <div class="shot" id="shot"><div class="photo" id="photo"></div><p id="pnum"></p></div>
-    <p class="none">speed, height and path: not in the photos</p>
+    <p class="none">the turn alone</p>
     <p class="sr" id="summary"></p>
   </div>
 </section>

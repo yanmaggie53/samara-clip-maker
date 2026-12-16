@@ -3,8 +3,10 @@
 # ($W/v4318_frames.csv, $W/v4322_frames.csv: frame,t,y,h,v from constd.py; W defaults to v3),
 # the steadying shifts (v4318/, v4322/), out/lut.txt, bin/speedtrail720, and the video spin
 # logs (wf/video-spin/, wf3/video-hold/).
-# The photos-only side (photosonly.py) reads only tools/photos_only.json, which was measured
-# from the photos alone; nothing from the videos goes into it.
+# The photos-only side (photosonly.py, photospath.py, photostrail.swift) reads only
+# tools/photos_only.json (measured from the photos alone), its own outputs, and the colour scale
+# it shares with the video pages (tools/data/ramp.json, lut.txt, VMAX), which carries no
+# measurement; nothing measured from the videos goes into it.
 set -e
 S=${S:?set S to the work folder}
 W=${W:-v3}
@@ -41,6 +43,11 @@ json.dump({'release_frame':int(R[0][0]),'landing_frame':int(R[-1][0]),'fall_s':r
 done
 # Photos only: rotation and timing, from the photos' own measurements
 python3 $T/photosonly.py $SB
+# Photos only: the fall drawn the way the site draws a video's (height and path from the photos,
+# speed worked out from height and fall time), trail and seed pictures by photostrail.swift
+VMAX=$VMAX python3 $T/photospath.py $SB
+[ $S/bin/photostrail -nt $T/photostrail.swift ] || swiftc -O -o $S/bin/photostrail $T/photostrail.swift
+for n in 4 2; do VMAX=$VMAX $S/bin/photostrail $T/data/photos$n/path.csv $T/data/lut.txt $SB/drops/photospath$n; done
 # The videos' own spin, for the comparison only
 python3 $T/videospin.py $S $SB
 python3 $T/compare.py $SB
