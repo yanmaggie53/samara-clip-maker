@@ -97,10 +97,10 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
     <div>
       <h3>Photos only</h3>
       <ul>
-        <li>Release and landing read off the photos: just after the last photo still in the hand, just before the first photo lying on the grass.</li>
-        <li>Some photo files hold two or three frames back to back; viewers show only the first. Fall time = frames from release to landing, hidden ones included, × the camera's time between frames.</li>
-        <li>Time between frames: not stored in the photos, and not even (the turn between photos varies while the real spin is steady). Each drop's frames are spread over that drop's video fall time, so fall time and average speed match by design; they are not part of the test.</li>
-        <li>Spin: the dark building comes back into view every few photos, which gives the turn per photo. Turns per second = turn per frame ÷ time between frames.</li>
+        <li>Release and landing read off the photos: just after the last photo still in the hand, just before the first photo lying on the grass. In Test 2 the seed was turned in the hand for about ten photos before it was let go (the video shows the same), so its fall starts at photo 73.</li>
+        <li>Some photo files hold two or three frames back to back; viewers show only the first. The extra frames are real but come a fraction of a photo interval later, so time is counted per photo file.</li>
+        <li>Time between photos: not stored in the photos, and not even (the turn between photos varies while the real spin is steady). Each drop's photos are spread over that drop's video fall time, so fall time and average speed match by design; they are not part of the test. Both drops come out at about 0.094 s per photo.</li>
+        <li>Spin: the dark building comes back into view every few photos, which gives the turn per photo. Turns per second = turn per photo ÷ time between photos.</li>
         <li>Release height: what the video measured. The photos can't see height.</li>
         <li>Speeds from physics: gravity, with air drag set so the seed falls that height in that time.</li>
         <li>The path goes straight down from the release point: the photos can't see sideways drift. The seed's shape is drawn, turned to the angle the photos give.</li>
@@ -276,7 +276,7 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
             <tr><td>Sideways drift</td><td>can't see it</td><td>${M.drift.toFixed(1)} m</td><td class="d">${M.drift.toFixed(1)} m</td></tr>
             <tr><td>Release height</td><td>${M.height.toFixed(1)} m, taken from the video</td><td>${M.height.toFixed(1)} m</td><td></td></tr>
           </tbody></table>
-          <details><summary>Where the photo numbers come from</summary><p style="margin-top:6px">${M.photos}. Time between frames: ${M.dt_note}.</p></details>
+          <details><summary>Where the photo numbers come from</summary><p style="margin-top:6px">${M.photos}. Time between photos: ${M.dt_note}.</p></details>
         </div>
         <div class="c1"></div><div class="c2"></div>
       </div>`;

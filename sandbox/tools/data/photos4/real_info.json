@@ -1,18 +1,1 @@
-{
- "release_photo": 10.5,
- "landing_photo": 32.5,
- "hidden_frames": [
-  18,
-  27,
-  31
- ],
- "frames": 25.0,
- "dt": 0.08258,
- "fall_s": 2.065,
- "H_m": 12.4,
- "x_release": 379.0,
- "y_floor": 1146.5,
- "max_speed": 8.25,
- "kind": "gravity and air drag, from rest",
- "terminal_mps": 8.38
-}
+{"release_photo": 10.5, "landing_photo": 32.5, "hidden_frames": [], "frames": 22.0, "dt": 0.09385, "fall_s": 2.065, "H_m": 12.4, "x_release": 379.0, "y_floor": 1146.5, "max_speed": 8.25, "kind": "gravity and air drag, from rest", "terminal_mps": 8.38, "extra_frames": [18, 27, 31], "extra_frames_take_time": false}

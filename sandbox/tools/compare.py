@@ -31,7 +31,10 @@ def spin_rate(pv, F):  # photos: turns per second over the steady part, from the
 for key, title, pv, vv in [('A', 'Test 4 photos · IMG_4318', 'photos4', 'video4318'), ('B', 'Test 2 photos · IMG_4322', 'photos2', 'video4322')]:
     P, V = load(pv)['frames'], load(vv)['frames']
     I = json.load(open(f'{SB}/tools/data/{pv}/real_info.json'))
-    photos = f"photos {int(I['release_photo'] + 0.5)}–{int(I['landing_photo'] + 0.5)}: {I['frames']:g} frames ({len(I['hidden_frames'])} hidden in files {', '.join(map(str, sorted(set(I['hidden_frames']))))})"
+    X = I.get('extra_frames', I['hidden_frames'])
+    photos = (f"photos {int(I['release_photo'] + 0.5)}–{int(I['landing_photo'] + 0.5)}: {I['frames']:g} "
+              + (f"frames ({len(X)} hidden in files {', '.join(map(str, sorted(set(X))))})" if I.get('extra_frames_take_time', True) else
+                 f"photo intervals (files {', '.join(map(str, sorted(set(X))))} hold {len(X)} extra frames, taken a fraction of an interval later, so not counted as time)"))
     sp = spin_rate(pv, P)
     Tp, Tv = P[-1][0], V[-1][0]
     H = V[0][3]
@@ -56,7 +59,7 @@ for key, title, pv, vv in [('A', 'Test 4 photos · IMG_4318', 'photos4', 'video4
              height_err_max=round(max(herr), 1), height_err_at=round(ts[herr.index(max(herr))], 2),
              speed_rms=round(math.sqrt(sum(e * e for e in verr) / len(verr)), 1), drift=round(drift, 1), photos=photos, dt=I['dt'], frames=I['frames'],
              spin_photos=[round(x, 1) for x in sp], spin_video=list(VIDEO_SPIN[key]),
-             timing=TIMING, dt_note=(f"{I['dt']:.3f} s, so that its {I['frames']:g} frames span this drop's video fall time" if TIMING == 'own'
+             timing=TIMING, dt_note=(f"{I['dt']:.3f} s, so that its {I['frames']:g} {'frames' if I.get('extra_frames_take_time', True) else 'photo intervals'} span this drop's video fall time" if TIMING == 'own'
                       else f"{I['dt']:.3f} s, one value for both drops, fitted to both videos' fall times"))
     dec = lambda F, n: [[round(r[0], 3), round(r[3], 2), round(r[4], 2)] for r in F[::max(1, len(F) // n)]] + [[round(F[-1][0], 3), round(F[-1][3], 2), round(F[-1][4], 2)]]
     drops.append(dict(key=key, title=title, photos=dec(P, 120), video=dec(V, 240), m=m))

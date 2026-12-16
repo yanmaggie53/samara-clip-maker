@@ -64,18 +64,27 @@ way round.
 
 - **Hidden frames**: 13 of the 100 files hold two or three complete JPEGs back to back
   (the camera missed an end-of-frame signal). Viewers show only the first. In the falls:
-  Test 4 files 18, 27, 31; Test 2 files 82, 86, 88 (three).
+  Test 4 files 18, 27, 31; Test 2 files 82, 86, 88 (three). They are real, separate
+  exposures, but the scene has turned only 10–50° from the file's first frame (a full
+  photo step is ~109° in Test 2), so they come a fraction of an interval later. Time is
+  counted per photo file (`HIDTIME=0`, the default; `HIDTIME=1` counts each as a full step).
 - **Release and landing** read off the photos: Test 4 between photos 10 and 11, first
-  impact between 32 and 33 (22 gaps + 3 hidden = 25 frames). Test 2: 62/63 → 92/93
-  (30 + 4 = 34 frames). About ±1 photo at each end.
-- **Time between frames**: not stored in the photos, and not even. Each drop's frames are
-  spread over that drop's own video fall time (`TIMING=own` in `rebuild.sh`, the default:
-  A 0.083 s, B 0.055 s), so fall time and average speed match by design and are not part
-  of the test. `TIMING=shared` fits one value to both videos instead (0.064 s), which
-  makes Test 4's fall 22% too short.
-- **Spin**: the big dark building comes back into view at a steady count of photos.
-  Test 4 turns about 63° per photo; Test 2 about 110° rising to 124°. The drawn seed is
-  turned to that angle frame by frame.
+  impact between 32 and 33 (22 photo intervals). Test 2: 72/73 → 92/93 (20 intervals).
+  About ±1 photo at each end. Test 2 was first read as released at 62/63, but photos
+  63–72 were taken while the seed was still in the hand: IMG_4322 shows it re-gripped,
+  turned and hung from one blade tip for ~0.5 s (frames ~581–642) before it is let go.
+  Photos 63–69 pan and nod from the same high viewpoint and never face the wall; 70–72
+  can't be placed from their content alone. Release at 72.5 (range ~70–73.5) is where
+  the photo spin, the photo spacing and the wall lamp seen in photo 78 all agree.
+- **Time between photos**: not stored in the photos, and not even. Each drop's photos are
+  spread over that drop's own video fall time (`TIMING=own` in `rebuild.sh`, the default),
+  so fall time and average speed match by design and are not part of the test. Both
+  come out the same: A 0.094 s, B 0.093 s per photo. `TIMING=shared` fits one value to
+  both videos instead.
+- **Spin**: the big dark building comes back into view every 3.3 photos in Test 2 (about
+  109° per photo; slower look-alike rates, such as a wall on both sides, are ruled out by
+  the open-sky photos beside each wall photo) and every ~5.7 in Test 4 (about 63°). The
+  drawn seed is turned to that angle photo by photo.
 - **Release height**: what the video measured. The photos can't see height.
 - **Speeds** from physics: gravity plus air drag, with the drag set so the seed falls that
   height in the fall time.
@@ -89,23 +98,31 @@ way round.
 | Speed, last 0.1 s, photos vs video | 8.3 vs 7.2 m/s | 9.8 vs 7.6 m/s |
 | Typical speed gap (RMS) | 0.4 m/s | 1.8 m/s |
 | Biggest height gap | 0.2 m | 1.4 m |
-| Spin (not fitted: a real check) | 1.8 vs 1.8 turns/s | 5.0–5.2 vs 3.0–3.3 turns/s |
+| Spin (not fitted: a real check) | 1.9 vs 1.8 turns/s | 3.3 vs 3.0–3.3 turns/s |
 
-Drop A passes: the physics curve and the photo spin both agree with the video. Drop B
-doesn't: it was let go already moving (~4 m/s), which the photos can't see, so the
-from-rest curve lands too fast; and its photo spin only fits its video if its frames
-were ~0.09 s apart, not the 0.055 s its frame count gives. Something about Test 2's
-photos (the release read, extra frames, or the timing) is still unexplained.
+Both spins pass: the photos alone give each drop's spin to within ~5% of its video, and
+both cameras come out at the same ~0.094 s per photo. Drop A's speed curve passes too.
+Drop B's doesn't: it was let go already moving (~4–5 m/s, a flick of the hand), which
+the photos can't see, so the from-rest curve lands too fast.
+
+Why drop B's spin was off before (checked 2026-12-16): the release had been read 10
+photos too early (62.5 instead of 72.5), so the "fall" included ~1 s of the seed being
+handled above the person's head, and the 4 hidden frames were counted as full time
+steps. That squeezed 34 "frames" into 1.86 s (0.055 s each) and made the spin 5 turns/s.
+Independent of any timing, photos 70–93 hold 7.0 ± 0.3 turns against ~5.9 in the video's
+whole fall, so photos 70–72 also come before the release. The video spin (3.2 turns/s)
+was re-counted by eye from the blade outline in two separate checks, and the same
+method gives 1.75 turns/s on drop A.
 
 **What the photos can and can't measure** (checked 2026-12-16):
 - They give the turn per photo, the release and the landing, and the tumbling at release
-  and impact (and drop B's nodding just after release).
+  and impact (and drop B's nodding while it was handled before release).
 - They can't give height, speed or sideways drift. Distant lights rise in the frame as
   drop B falls, but a slow tilt would look the same, and the scene is too far for parallax.
 - The camera's frames are **not evenly spaced**. In drop A the turn between photos varies
   from about 22° to 94° while the video shows a steady spin, so the gaps between photos
-  vary roughly from 0.04 to 0.15 s. No single interval fits both drops: A's frame count
-  and spin both point to about 0.085 s, B's count to about 0.055 s.
+  vary roughly from 0.04 to 0.15 s. On average both drops run at about 0.094 s per photo
+  file.
 - So the photos-only speed curve is a physics model (gravity plus drag from rest), and
   its time scale needs a clock. A `millis()` stamp saved with each photo would fix it.
 
