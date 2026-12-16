@@ -1,6 +1,8 @@
 import json, math, sys, re
 # compare.py <sandbox_dir> : photos-only vs video, per drop -> drops/compare.js
 SB = sys.argv[1]
+import os
+TIMING = os.environ.get('TIMING', 'own')  # how the time between frames was set (rebuild.sh)
 def load(name):
     s = open(f'{SB}/drops/{name}.js').read()
     return json.loads(re.search(r'window\.SAMARA_DROP = (.*);\s*$', s, re.S).group(1))
@@ -41,18 +43,21 @@ for key, title, pv, vv in [('A', 'Test 4 photos · IMG_4318', 'photos4', 'video4
     verr = [at(P, t, 4) - at(V, t, 4) for t in tc]
     vland_v = sum(r[4] for r in V if r[0] >= Tv - 0.1) / len([r for r in V if r[0] >= Tv - 0.1])
     # sideways drift in the video: x away from the release x, in metres (local scale from the height mapping)
+    # (pixels per metre from 10-frame spans, so the near-still first frames don't blow it up)
     drift = 0.0
-    for i in range(1, len(V)):
-        a, b = V[i - 1], V[i]
-        if b[2] - a[2] > 0.5 and a[3] - b[3] > 1e-3:
+    for i in range(5, len(V) - 5):
+        a, b = V[i - 5], V[i + 5]
+        if a[3] - b[3] > 0.2:
             ppm = (b[2] - a[2]) / (a[3] - b[3])
-            drift = max(drift, abs(b[1] - V[0][1]) / ppm)
+            drift = max(drift, abs(V[i][1] - V[0][1]) / ppm)
     m = dict(fall_photos=round(Tp, 2), fall_video=round(Tv, 2), fall_diff=round(Tp - Tv, 2), fall_diff_pct=round(100 * (Tp - Tv) / Tv, 1),
              height=round(H, 1), avg_photos=round(H / Tp, 1), avg_video=round(H / Tv, 1),
              land_photos=round(P[-1][4], 1), land_video=round(vland_v, 1), max_video=round(max(r[4] for r in V), 1),
              height_err_max=round(max(herr), 1), height_err_at=round(ts[herr.index(max(herr))], 2),
              speed_rms=round(math.sqrt(sum(e * e for e in verr) / len(verr)), 1), drift=round(drift, 1), photos=photos, dt=I['dt'], frames=I['frames'],
-             spin_photos=[round(x, 1) for x in sp], spin_video=list(VIDEO_SPIN[key]))
+             spin_photos=[round(x, 1) for x in sp], spin_video=list(VIDEO_SPIN[key]),
+             timing=TIMING, dt_note=(f"{I['dt']:.3f} s, so that its {I['frames']:g} frames span this drop's video fall time" if TIMING == 'own'
+                      else f"{I['dt']:.3f} s, one value for both drops, fitted to both videos' fall times"))
     dec = lambda F, n: [[round(r[0], 3), round(r[3], 2), round(r[4], 2)] for r in F[::max(1, len(F) // n)]] + [[round(F[-1][0], 3), round(F[-1][3], 2), round(F[-1][4], 2)]]
     drops.append(dict(key=key, title=title, photos=dec(P, 120), video=dec(V, 240), m=m))
     print(key, json.dumps(m))

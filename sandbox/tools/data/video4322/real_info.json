@@ -1,10 +1,10 @@
 {
  "release_frame": 642,
- "landing_frame": 856,
- "fall_s": 1.892,
- "H_m": 11.21,
- "max_speed": 7.21,
+ "landing_frame": 855,
+ "fall_s": 1.858,
+ "H_m": 12.0,
+ "max_speed": 8.13,
  "y_release": 60.0,
- "y_floor": 1172.2,
- "note": "From the video timing check: release by eye, 4x slow motion, scale from brick courses with a camera model."
+ "y_floor": 1140.6,
+ "note": "Release by eye, 4x slow motion (audio), height from the viewing angle with the seed at a constant distance from the phone (constd.py)."
 }

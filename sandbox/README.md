@@ -39,21 +39,26 @@ Open it from a local server at the repo root, e.g. `python3 -m http.server 8137`
    - **Slow motion**: 4× (240 fps capture, 1/120 s per frame), confirmed by matching the
      sound's pitch (4.005×). The ramp back to normal speed is at frames 829–838 (4318) and
      846–855 (4322).
-   - **Scale**: brick courses on the wall (68 ± 2 mm) fitted with a camera model. The
-     wall is seen at a steep angle, so pixels per metre change about 2.3× from the release
-     (56 px/m in 4318) to near the grass (129 px/m). The first pass let it change only
-     10%, which made the bottom of each fall look twice as fast as it was.
+   - **Scale**: brick courses on the wall (68 ± 2 mm) give the camera model and put the
+     top landing about 10.5 m up, so the releases are about **12.4 m** (A) and **12.0 m** (B).
+     Height comes from the angle at which the phone sees the seed, with the seed at a
+     constant distance from the phone (`constd.py`): its own apparent size shows that
+     distance changed by under ~10% (A about 7.3 → 7.5 m). A first pass that assumed the
+     seed drifted towards the wall made drop A look as if it kept speeding up; it didn't.
 4. `speedtrail720.swift`: the trail picture and seed shapes, as for the live page
    (`../tools/speedtrail.swift`, adapted to 720 × 1280 video).
 
-Result: IMG_4318 falls **2.08 ± 0.03 s** from **11.6 ± 0.7 m**, top speed about 8.8 m/s.
-IMG_4322 falls **1.89 ± 0.03 s** from **11.2 ± 0.8 m**, top speed about 7.2 m/s.
-Spin, from the three-bladed outline frame by frame: IMG_4318 about **1.8 turns/s**;
-IMG_4322 about **3.0 rising to 3.3 turns/s**, the other way round.
+Result: IMG_4318 falls **2.06 ± 0.03 s** from **12.4 ± 0.5 m**; IMG_4322 **1.86 ± 0.03 s** from
+**12.0 ± 0.5 m** (let go already moving at about 4 m/s). **Neither kept speeding up**: both
+sped up for about the first 1–1.4 s, then held a nearly steady 7–8 m/s (A still creeping
+up slightly, B flat over its last 0.5 s). Spin, from the three-bladed outline frame by
+frame: IMG_4318 about **1.8 turns/s**; IMG_4322 about **3.0 rising to 3.3 turns/s**, the other
+way round.
 
 ## Photos only (the experiment)
 
 `imagesfall.py video_frames.csv x_release release landing hidden dt out`,
+`constd.py A|B H0 out.csv` (video heights),
 `photospin.py frames.csv release hidden dt p0 p1 h0 step0 step1 out.csv`.
 `tools/rebuild.sh` runs every step for all four falls.
 
@@ -63,8 +68,11 @@ IMG_4322 about **3.0 rising to 3.3 turns/s**, the other way round.
 - **Release and landing** read off the photos: Test 4 between photos 10 and 11, first
   impact between 32 and 33 (22 gaps + 3 hidden = 25 frames). Test 2: 62/63 → 92/93
   (30 + 4 = 34 frames). About ±1 photo at each end.
-- **Time between frames**: not stored in the photos. Until the camera's code gives it,
-  one value for both drops, fitted to both videos' fall times: **0.066 s**.
+- **Time between frames**: not stored in the photos, and not even. Each drop's frames are
+  spread over that drop's own video fall time (`TIMING=own` in `rebuild.sh`, the default:
+  A 0.083 s, B 0.055 s), so fall time and average speed match by design and are not part
+  of the test. `TIMING=shared` fits one value to both videos instead (0.064 s), which
+  makes Test 4's fall 22% too short.
 - **Spin**: the big dark building comes back into view at a steady count of photos.
   Test 4 turns about 63° per photo; Test 2 about 110° rising to 124°. The drawn seed is
   turned to that angle frame by frame.
@@ -77,20 +85,31 @@ IMG_4322 about **3.0 rising to 3.3 turns/s**, the other way round.
 
 | | Drop A (Test 4 · 4318) | Drop B (Test 2 · 4322) |
 |---|---|---|
-| Fall time, photos vs video | 1.64 vs 2.10 s (−22%) | 2.23 vs 1.89 s (+18%) |
-| Average speed | 7.1 vs 5.5 m/s | 5.0 vs 5.9 m/s |
-| Spin | 2.3 vs 1.8 turns/s | 4.2 vs 3.0–3.3 turns/s |
-| Typical speed gap (RMS) | 2.8 m/s | 1.3 m/s |
-| Biggest height gap | 3.8 m | 1.9 m |
+| Fall time, average speed | same by design (2.06 s, 6.0 m/s) | same by design (1.86 s, 6.5 m/s) |
+| Speed, last 0.1 s, photos vs video | 8.3 vs 7.2 m/s | 9.8 vs 7.6 m/s |
+| Typical speed gap (RMS) | 0.4 m/s | 1.8 m/s |
+| Biggest height gap | 0.2 m | 1.4 m |
+| Spin (not fitted: a real check) | 1.8 vs 1.8 turns/s | 5.0–5.2 vs 3.0–3.3 turns/s |
 
-The photos get the spin's pattern right but not the time scale. At 0.066 s per frame
-both drops spin about 1.3× too fast. The spin matches the videos at about 0.085 s per
-frame, and so does Test 4's frame count (25 × 0.085 = 2.1 s). Test 2's count does not
-(34 × 0.085 = 2.9 s against 1.89 s). So either the camera's frame rate changes from frame
-to frame, or Test 2's photos cover more than the fall itself. The camera's code, or a
-`millis()` stamp saved with each photo, would settle it.
+Drop A passes: the physics curve and the photo spin both agree with the video. Drop B
+doesn't: it was let go already moving (~4 m/s), which the photos can't see, so the
+from-rest curve lands too fast; and its photo spin only fits its video if its frames
+were ~0.09 s apart, not the 0.055 s its frame count gives. Something about Test 2's
+photos (the release read, extra frames, or the timing) is still unexplained.
 
-All numbers are estimates: heights ±0.8 m, video times ±0.03 s, photo events ±1 photo.
+**What the photos can and can't measure** (checked 2026-12-16):
+- They give the turn per photo, the release and the landing, and the tumbling at release
+  and impact (and drop B's nodding just after release).
+- They can't give height, speed or sideways drift. Distant lights rise in the frame as
+  drop B falls, but a slow tilt would look the same, and the scene is too far for parallax.
+- The camera's frames are **not evenly spaced**. In drop A the turn between photos varies
+  from about 22° to 94° while the video shows a steady spin, so the gaps between photos
+  vary roughly from 0.04 to 0.15 s. No single interval fits both drops: A's frame count
+  and spin both point to about 0.085 s, B's count to about 0.055 s.
+- So the photos-only speed curve is a physics model (gravity plus drag from rest), and
+  its time scale needs a clock. A `millis()` stamp saved with each photo would fix it.
+
+All numbers are estimates: heights ±0.5 m, video times ±0.03 s, photo events ±1 photo.
 
 ## Files
 

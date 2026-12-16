@@ -91,7 +91,7 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
 
 <section class="results" id="results">
   <h2>How close the photos get</h2>
-  <p>Each drop's photos-only fall against the video measurement of the same drop. The photos give the moment of release, the moment of landing, how far the seed turns between photos and the camera's view between them. Two numbers come from outside the photos: the camera's time between frames and the release height.</p>
+  <p>Each drop's photos-only fall against the video measurement of the same drop. The photos give the moment of release, the moment of landing, how far the seed turns between photos and the camera's view between them. Two numbers come from each drop's video: how long the fall took and the release height. Everything else, including the spin, comes from the photos and from physics.</p>
   <div id="drops"></div>
   <div class="how">
     <div>
@@ -99,7 +99,7 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
       <ul>
         <li>Release and landing read off the photos: just after the last photo still in the hand, just before the first photo lying on the grass.</li>
         <li>Some photo files hold two or three frames back to back; viewers show only the first. Fall time = frames from release to landing, hidden ones included, × the camera's time between frames.</li>
-        <li>Time between frames: not stored in the photos. Until the camera's code gives it, one value for both drops, fitted to both videos' fall times.</li>
+        <li>Time between frames: not stored in the photos, and not even (the turn between photos varies while the real spin is steady). Each drop's frames are spread over that drop's video fall time, so fall time and average speed match by design; they are not part of the test.</li>
         <li>Spin: the dark building comes back into view every few photos, which gives the turn per photo. Turns per second = turn per frame ÷ time between frames.</li>
         <li>Release height: what the video measured. The photos can't see height.</li>
         <li>Speeds from physics: gravity, with air drag set so the seed falls that height in that time.</li>
@@ -111,7 +111,7 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
       <ul>
         <li>The seed tracked in every frame, steadied against hand shake, from the moment it leaves the hand.</li>
         <li>The clips are iPhone slow motion: 4× slower through the fall (checked against the sound's pitch), ramping back to normal speed in the last ~0.2 s. Times are converted to real seconds.</li>
-        <li>Scale from the brick courses on the wall, fitted with a camera model: the wall is seen at a steep angle, so a metre near the grass is about 2.3× as many pixels as a metre at the top. Heights ±0.8 m.</li>
+        <li>Height from the angle at which the phone sees the seed. The seed's own size shows it stayed about the same distance from the phone, and that distance is fixed by the release height (12.4 m and 12.0 m, from the landing's height counted in brick courses) and the landing. Heights ±0.5 m.</li>
         <li>Spin from the three-bladed outline, frame by frame.</li>
       </ul>
     </div>
@@ -267,8 +267,8 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
       <div class="grid3">
         <div class="t">
           <table class="m"><thead><tr><th></th><th>photos only</th><th>video</th><th>gap</th></tr></thead><tbody>
-            <tr><td>Fall time</td><td>${M.fall_photos.toFixed(2)} s</td><td>${M.fall_video.toFixed(2)} s</td><td class="d">${sign(M.fall_diff)} s (${sign(M.fall_diff_pct)}%)</td></tr>
-            <tr><td>Average speed</td><td>${M.avg_photos.toFixed(1)} m/s</td><td>${M.avg_video.toFixed(1)} m/s</td><td class="d">${sign(+(M.avg_photos - M.avg_video).toFixed(1))} m/s</td></tr>
+            <tr><td>Fall time</td><td>${M.fall_photos.toFixed(2)} s</td><td>${M.fall_video.toFixed(2)} s</td><td class="d">${M.timing === 'own' ? 'same by design' : `${sign(M.fall_diff)} s (${sign(M.fall_diff_pct)}%)`}</td></tr>
+            <tr><td>Average speed</td><td>${M.avg_photos.toFixed(1)} m/s</td><td>${M.avg_video.toFixed(1)} m/s</td><td class="d">${M.timing === 'own' ? 'same by design' : `${sign(+(M.avg_photos - M.avg_video).toFixed(1))} m/s`}</td></tr>
             <tr><td>Speed, last 0.1 s before landing</td><td>${last(D.photos).toFixed(1)} m/s</td><td>${last(D.video).toFixed(1)} m/s</td><td class="d">${sign(+(last(D.photos) - last(D.video)).toFixed(1))} m/s</td></tr>
             <tr><td>Speed, typical gap (RMS)</td><td colspan="2"></td><td class="d">${M.speed_rms} m/s</td></tr>
             <tr><td>Height, biggest gap</td><td colspan="2"></td><td class="d">${M.height_err_max} m</td></tr>
@@ -276,13 +276,13 @@ details td,details th{padding:2px 0 2px 14px;text-align:right;font-weight:400}
             <tr><td>Sideways drift</td><td>can't see it</td><td>${M.drift.toFixed(1)} m</td><td class="d">${M.drift.toFixed(1)} m</td></tr>
             <tr><td>Release height</td><td>${M.height.toFixed(1)} m, taken from the video</td><td>${M.height.toFixed(1)} m</td><td></td></tr>
           </tbody></table>
-          <details><summary>Where the photo numbers come from</summary><p style="margin-top:6px">${M.photos}. Time between frames: ${M.dt.toFixed(3)} s, one value for both drops, fitted to both videos' fall times until the camera's code gives the real one.</p></details>
+          <details><summary>Where the photo numbers come from</summary><p style="margin-top:6px">${M.photos}. Time between frames: ${M.dt_note}.</p></details>
         </div>
         <div class="c1"></div><div class="c2"></div>
       </div>`;
     $('drops').appendChild(sec);
-    chart(sec.querySelector('.c1'), D, 2, 'Speed', 'm/s', 15, 5, true);
-    chart(sec.querySelector('.c2'), D, 1, 'Height above the grass', 'm', 12, 4, false);
+    chart(sec.querySelector('.c1'), D, 2, 'Speed', 'm/s', 16, 4, true);
+    chart(sec.querySelector('.c2'), D, 1, 'Height above the grass', 'm', 14, 2, false);
     // table view
     const rows = [];
     const T = Math.max(D.video[D.video.length - 1][0], D.photos[D.photos.length - 1][0]);

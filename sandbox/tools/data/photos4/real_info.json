@@ -7,12 +7,12 @@
   31
  ],
  "frames": 25.0,
- "dt": 0.0656,
- "fall_s": 1.64,
- "H_m": 11.6,
+ "dt": 0.08258,
+ "fall_s": 2.065,
+ "H_m": 12.4,
  "x_release": 379.0,
- "y_floor": 1180.7,
- "max_speed": 12.55,
+ "y_floor": 1146.5,
+ "max_speed": 8.25,
  "kind": "gravity and air drag, from rest",
- "terminal_mps": 17.01
+ "terminal_mps": 8.38
 }
