@@ -1,0 +1,8 @@
+{
+ "name": "Drop 2",
+ "video": "IMG_4322",
+ "surface": "ground",
+ "where": "the wall it fell past",
+ "measured": "sandbox/README.md, Video only: let go at frame 642 already moving, 4x slow motion, height from the viewing angle with the brick-course camera model (constd.py)",
+ "photos": {"dir": "drop2", "from": "sandbox/photos/test2", "first": 72, "last": 93, "release": 72.5, "landing": 92.8, "rotate": 180}
+}

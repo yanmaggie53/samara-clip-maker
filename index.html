@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Samara</title>
-<meta name="description" content="One fall of a maple-seed camera. Scroll and the seed falls through the room: its path draws itself in the color of its speed, with its speed and height above the floor beside it, then a graph of its speed.">
+<meta name="description" content="Four falls of a maple-seed camera. Pick a drop and scroll: the seed falls, its path drawing itself in the color of its speed, with its speed and height beside it, then a graph of its speed.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -52,17 +52,24 @@ canvas{position:absolute;left:0;top:0;display:block}
 .after .hover line{stroke:rgba(255,255,255,.4)}
 .after .hover circle{stroke:#000;stroke-width:2}
 .after .hover .num{font-size:13px;font-weight:600;fill:var(--ink)}
+/* Which drop: a quiet menu in the top right corner, always within reach. */
+.drops{position:fixed;z-index:5;right:calc(14px + env(safe-area-inset-right));top:calc(11px + env(safe-area-inset-top))}
+.drops select{-webkit-appearance:none;appearance:none;font:600 15px/1 var(--f);font-stretch:70%;letter-spacing:.01em;color:var(--ink);background:rgba(0,0,0,.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238d8d89' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;border:1px solid var(--hair);border-radius:999px;padding:7px 30px 7px 13px;cursor:pointer;text-shadow:0 0 14px #000}
+.drops select:hover{border-color:rgba(255,255,255,.36)}
+.drops select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.drops option{background:#000;color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:360px){.read .v{font-size:34px}.read .h{font-size:12px}}
 </style>
 </head>
 <body>
+<nav class="drops" aria-label="Drops"><label class="sr" for="drop">Drop</label><select id="drop"></select></nav>
 <section class="fall" id="fallsec">
   <div class="stage" id="stage">
     <canvas id="fall" aria-hidden="true"></canvas>
     <div class="mark">samara</div>
     <div class="photo" id="photo"></div>
-    <div class="read" id="read" aria-hidden="true"><span class="v" id="speed">0.0</span><span class="u">m/s</span><div class="h"><b id="height">0.0</b> m above the floor</div></div>
+    <div class="read" id="read" aria-hidden="true"><span class="v" id="speed">0.0</span><span class="u">m/s</span><div class="h"><b id="height">0.0</b> m above the <span id="surf">ground</span></div></div>
     <div class="key" id="key" aria-hidden="true"><span>0</span><i class="bar"><i class="tick" id="tick"></i></i><span id="kmax">6 m/s</span></div>
     <p class="sr" id="summary"></p>
   </div>
@@ -75,9 +82,11 @@ canvas{position:absolute;left:0;top:0;display:block}
     <div class="sr"><table id="graphtable"></table></div>
   </figure>
 </section>
-<script src="drops/drop01.js"></script>
 <script>
-(() => {
+// The drops, in the order they were filmed (15 Dec). ?drop=n picks one; the menu reloads the page with another.
+// Drops 3 (IMG_4324) and 4 (IMG_4334) join the list once their measurements are checked.
+const DROPS = ['1', '2'];
+function start() {
   const D = window.SAMARA_DROP;
   if (!D) return;
   const F = D.frames, N = F.length, T = F[N - 1][0];
@@ -99,10 +108,12 @@ canvas{position:absolute;left:0;top:0;display:block}
   for (let i = 1; i < N; i++) if (F[i][V] > F[top][V]) top = i;
   const lastMetre = F.filter(r => r[HM] <= 1 && r[HM] >= 0).map(r => r[V]).sort((a, b) => a - b);
   const steady = lastMetre.length ? lastMetre[lastMetre.length >> 1] : F[N - 1][V];
-  const said = `${D.name}, filmed from the side. The seed fell ${F[0][HM].toFixed(1)} m in ${T.toFixed(1)} s. ` +
-    `Its top speed was ${F[top][V].toFixed(1)} m/s, ${F[top][HM].toFixed(1)} m above the floor. ` +
+  const surf = D.surface || 'floor';
+  $('surf').textContent = surf;
+  const said = `${D.name}, video ${D.video}, filmed from the side. The seed fell ${F[0][HM].toFixed(1)} m in ${T.toFixed(1)} s. ` +
+    `Its top speed was ${F[top][V].toFixed(1)} m/s, ${F[top][HM].toFixed(1)} m above the ${surf}. ` +
     `Over the last metre it fell at about ${steady.toFixed(1)} m/s.`;
-  $('summary').textContent = `The path of the fall, colored by speed, over the room it fell through. ${said}`;
+  $('summary').textContent = `The path of the fall, colored by speed, over ${D.where || 'the room it fell through'}. ${said}`;
 
   const trail = new Image(), seeds = new Image(), scene = new Image();
   trail.onload = () => { dirty = true; kick(); };
@@ -190,10 +201,11 @@ canvas{position:absolute;left:0;top:0;display:block}
     if (k === photoShown) return;
     photoShown = k;
     const p = D.photos[k];
-    if (!p) { photo.innerHTML = ''; return; }
+    if (!p || p.end) { photo.innerHTML = ''; return; }
     if (p.src) {
       const img = new Image();
       img.alt = `The seed camera's photo, ${p.t.toFixed(1)} s into the fall`;
+      if (D.photoRotate) img.style.transform = `rotate(${D.photoRotate}deg)`; // the camera stores them upside down
       img.src = p.src;
       photo.replaceChildren(img);
     } else photo.innerHTML = camera;
@@ -242,7 +254,7 @@ canvas{position:absolute;left:0;top:0;display:block}
     const ph = photoW * 3 / 4;
     const py = Math.max(padTop * 0.8 - ph / 2, Math.min(floorY - ph - 10, hy - ph / 2));
     photo.style.transform = `translate3d(${Math.round(hx - gap - photoW)}px,${Math.round(py)}px,0)`;
-    photo.style.opacity = k >= 0 ? shown : 0;
+    photo.style.opacity = k >= 0 && !D.photos[k].end ? shown : 0; // no frame before the first photo or after the last
     // The color key leaves as the seed field slides up over it.
     const leave = blendPx > 0 ? Math.max(0, Math.min(1, (p * span - span + blendPx) / blendPx)) : 0;
     key.style.opacity = shown * (1 - leave);
@@ -376,23 +388,33 @@ canvas{position:absolute;left:0;top:0;display:block}
     io.observe(svg);
   }
   // ...and the same graph for screen readers: a sentence and a table.
-  let settle = top;
-  while (settle < N - 1 && F[settle][V] > steady + 0.15) settle++;
-  $('graphsaid').textContent = `Speed over time. The seed comes into view at ${F[0][V].toFixed(1)} m/s, ` +
-    `speeds up to ${F[top][V].toFixed(1)} m/s at ${F[top][TT].toFixed(1)} s, slows to about ${steady.toFixed(1)} m/s ` +
-    `by ${F[settle][TT].toFixed(1)} s, and stays near that until it lands at ${T.toFixed(1)} s.`;
+  $('graphsaid').textContent = `Speed over time. The seed leaves the hand at ${F[0][V].toFixed(1)} m/s, ` +
+    `reaches its top speed of ${F[top][V].toFixed(1)} m/s at ${F[top][TT].toFixed(1)} s, ` +
+    `and lands at ${T.toFixed(1)} s, falling at ${F[N - 1][V].toFixed(1)} m/s.`;
   const rows = [];
   for (let t = 0; t <= T + 1e-6; t += 0.2) {
     let i = 0;
     while (i < N - 1 && Math.abs(F[i + 1][TT] - t) < Math.abs(F[i][TT] - t)) i++;
     rows.push(`<tr><td>${F[i][TT].toFixed(1)}</td><td>${F[i][V].toFixed(1)}</td><td>${Math.max(0, F[i][HM]).toFixed(1)}</td></tr>`);
   }
-  $('graphtable').innerHTML = '<caption>The fall every 0.2 s</caption><tr><th>Time (s)</th><th>Speed (m/s)</th><th>Height above the floor (m)</th></tr>' + rows.join('');
+  $('graphtable').innerHTML = `<caption>The fall every 0.2 s</caption><tr><th>Time (s)</th><th>Speed (m/s)</th><th>Height above the ${surf} (m)</th></tr>` + rows.join('');
 
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', () => { layout(); kick(); });
   layout();
   kick();
+}
+(() => {
+  const want = new URLSearchParams(location.search).get('drop');
+  const n = DROPS.includes(want) ? want : DROPS[0];
+  const menu = document.getElementById('drop');
+  for (const k of DROPS) menu.add(new Option(`drop ${k}`, k, k === n, k === n));
+  menu.addEventListener('change', () => { location.search = '?drop=' + menu.value; });
+  document.title = `Samara · drop ${n}`;
+  const s = document.createElement('script');
+  s.src = `drops/drop${n}.js`;
+  s.onload = start;
+  document.head.appendChild(s);
 })();
 </script>
 </body>

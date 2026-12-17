@@ -1,5 +1,9 @@
 # Turning a side-view video into a drop for the page
 
+**The drops on the page now** (15 Dec, IMG_4318 onward) were measured with the slow-motion pipeline in `sandbox/tools/` (see `sandbox/README.md`, "Video only"): `seedcand.swift` and `pick.py` find the seed, `constd.py` gives height and speed, `speedtrail720.swift` draws the trail, seed shapes and room at 720 × 1280. Each drop's results go in `tools/data/drop<n>/` (`frames.csv`: frame,t,y,h,v; `trail.json`: speedtrail720's per-frame output; `drop.json`: name, video, ground or floor, and where its camera photos go) with its pictures in `drops/` as `drop<n>-trail.png`, `drop<n>-seed.png` and `drop<n>-room.jpg`. Then `python3 tools/dropdata.py <n>` writes `drops/drop<n>.js`, and adding `n` to `DROPS` in `index.html` puts it on the menu.
+
+The steps below are the first pipeline, for a normal-speed 1080 × 1920 video (the 2 Dec test drop, now in the git history).
+
 These run on a Mac with the Xcode command line tools (Swift, AVFoundation); Python 3 with no extra packages. Film the drop from the side with the phone held still, the whole fall in frame, and something of known size in the shot (tape every metre on a wall works). Work in a scratch folder, not in the site.
 
 1. Build the two Swift tools once:
