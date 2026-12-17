@@ -1,0 +1,17 @@
+{
+ "name": "Drop 3",
+ "video": "IMG_4324",
+ "surface": "floor",
+ "where": "the atrium it fell through",
+ "photos": {
+  "dir": "drop3",
+  "from": "Test 5 (photos 101-136)",
+  "first": 117,
+  "last": 132,
+  "release": 117.5,
+  "dt": 0.0896,
+  "rotate": 180,
+  "note": "101-112 sit still looking across the atrium, 114-117 are held against the railing grille, 118 is the first photo spinning (release between 117 and 118). No photo shows the landing (133-136 still spin, and in the video the seed tumbles for about 0.9 s after it lands), so the photos are timed from the release at 0.0896 s per file, the mean of drops 1, 2 and 4 (0.0918, 0.0915, 0.0855), which puts the landing near photo 132."
+ },
+ "measured": "IMG_4324: 4x slow motion (audio pitch), ramping to normal speed over frames 598-604; released at frame 488 already moving, landing at 614; height from the viewing angle (vertical vanishing point from a column), scaled by the top guard rail, the dropper and the seed's width"
+}

@@ -3,6 +3,15 @@
  "video": "IMG_4334",
  "surface": "ground",
  "where": "the wall it fell past",
- "photos": {"dir": "drop4", "from": "Test 3 (photos 51-74)", "first": 52, "last": 72, "release": 52.5, "landing": 72.0, "rotate": 180,
-  "note": "51-52 the balcony view (trees, lit building) as in drop 1's photos 1-10; 53 is the first smeared across the whole frame (release between 52 and 53); 59-71 spin; 72 the impact smear; 74 at rest on the grass."}
+ "photos": {
+  "dir": "drop4",
+  "from": "Test 3 (photos 51-74)",
+  "first": 52,
+  "last": 72,
+  "release": 52.5,
+  "landing": 72.0,
+  "rotate": 180,
+  "note": "51-52 the balcony view (trees, lit building) as in drop 1's photos 1-10; 53 is the first smeared across the whole frame (release between 52 and 53); 59-71 spin; 72 the impact smear; 74 at rest on the grass."
+ },
+ "measured": "IMG_4334 is mostly 4x slow motion but the fall (frames 2992-3039) plays at normal speed, 1/30 s a frame; height from the brick-course camera model fitted to this video's wall"
 }
